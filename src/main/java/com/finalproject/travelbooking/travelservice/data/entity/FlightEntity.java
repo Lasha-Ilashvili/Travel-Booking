@@ -5,6 +5,8 @@ import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
+import java.time.LocalTime;
+
 @Entity
 @Table(name = "flights")
 @SuperBuilder
@@ -26,5 +28,5 @@ public class FlightEntity extends TravelServiceEntity {
     private String flightNumber;
 
     @Column(nullable = false)
-    private Long duration;
+    private LocalTime duration;
 }
