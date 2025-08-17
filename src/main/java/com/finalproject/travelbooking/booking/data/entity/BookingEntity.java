@@ -1,7 +1,7 @@
-package com.finalproject.travelbooking.booking.entity;
+package com.finalproject.travelbooking.booking.data.entity;
 
-import com.finalproject.travelbooking.travelservice.entity.base.TravelServiceEntity;
-import com.finalproject.travelbooking.user.entity.UserEntity;
+import com.finalproject.travelbooking.travelservice.data.entity.base.TravelServiceEntity;
+import com.finalproject.travelbooking.user.data.entity.UserEntity;
 import jakarta.persistence.*;
 import lombok.*;
 

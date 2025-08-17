@@ -1,4 +1,4 @@
-package com.finalproject.travelbooking.travelservice.entity.base;
+package com.finalproject.travelbooking.travelservice.data.entity.base;
 
 import jakarta.persistence.*;
 import lombok.*;
