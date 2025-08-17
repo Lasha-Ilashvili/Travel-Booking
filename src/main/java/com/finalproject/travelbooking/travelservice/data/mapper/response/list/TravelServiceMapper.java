@@ -16,6 +16,7 @@ public interface TravelServiceMapper {
     @SubclassMapping(source = FlightEntity.class, target = FlightDto.class)
     @SubclassMapping(source = HotelEntity.class, target = HotelDto.class)
     @SubclassMapping(source = TourEntity.class, target = TourDto.class)
+    @Mapping(target = "isOnDemand", expression = "java(isOnDemand(entity))")
     TravelServiceDto toDto(TravelServiceEntity entity);
 
     FlightDto toDto(FlightEntity entity);
@@ -26,4 +27,12 @@ public interface TravelServiceMapper {
 
     @EnumMapping(nameTransformationStrategy = MappingConstants.CASE_TRANSFORMATION, configuration = "lower")
     String mapType(TravelServiceEntity.Type type);
+
+    double THRESHOLD = 0.8;
+
+    @AfterMapping
+    default void isOnDemand(TravelServiceEntity entity, @MappingTarget TravelServiceDto dto) {
+        int bookedSlots = entity.getCapacity() - entity.getRemainingSlots();
+        dto.setOnDemand((double) bookedSlots / entity.getCapacity() >= THRESHOLD);
+    }
 }

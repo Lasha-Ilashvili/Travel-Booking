@@ -4,8 +4,13 @@ import com.finalproject.travelbooking.travelservice.data.entity.base.TravelServi
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface TravelServiceRepository extends JpaRepository<TravelServiceEntity, Long> {
 
-    List<TravelServiceEntity> findByType(TravelServiceEntity.Type type);
+    List<TravelServiceEntity> findByTypeAndStatus(TravelServiceEntity.Type type, TravelServiceEntity.Status status);
+
+    List<TravelServiceEntity> findByStatus(TravelServiceEntity.Status status);
+
+    Optional<TravelServiceEntity> findByIdAndStatus(Long id, TravelServiceEntity.Status status);
 }

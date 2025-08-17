@@ -12,6 +12,7 @@ public abstract class TravelServiceDto {
     private String type;
     private String title;
     private String place;
+    private boolean isOnDemand;
     private LocalDateTime startTime;
     private LocalDateTime endTime;
 }

@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+import static com.finalproject.travelbooking.travelservice.data.entity.base.TravelServiceEntity.Status.ACTIVE;
 import static java.lang.Enum.valueOf;
 
 @Service
@@ -26,23 +27,15 @@ public class TravelService {
 
     public List<TravelServiceDto> getServices(@Nullable final String type) {
         List<TravelServiceEntity> response = (type == null || type.isBlank())
-                ? travelServiceRepository.findAll()
-                : travelServiceRepository.findByType(valueOf(TravelServiceEntity.Type.class, type.toUpperCase()));
+                ? travelServiceRepository.findByStatus(ACTIVE)
+                : travelServiceRepository.findByTypeAndStatus(valueOf(TravelServiceEntity.Type.class, type.toUpperCase()), ACTIVE);
 
-        return response.stream()
-                .filter(TravelService::isServiceActiveAndAvailable)
-                .map(travelServiceMapper::toDto)
-                .toList();
+        return response.stream().map(travelServiceMapper::toDto).toList();
     }
 
     public TravelServiceDetailsDto getServiceDetails(@NotNull Long id) {
-        return travelServiceRepository.findById(id)
-                .filter(TravelService::isServiceActiveAndAvailable)
+        return travelServiceRepository.findByIdAndStatus(id, ACTIVE)
                 .map(travelServiceDetailsMapper::toDto)
                 .orElseThrow(() -> new IllegalArgumentException("Travel service with ID " + id + " not found"));
-    }
-
-    private static boolean isServiceActiveAndAvailable(TravelServiceEntity entity) {
-        return entity.getStatus() == TravelServiceEntity.Status.ACTIVE && entity.getRemainingSlots() > 0;
     }
 }
