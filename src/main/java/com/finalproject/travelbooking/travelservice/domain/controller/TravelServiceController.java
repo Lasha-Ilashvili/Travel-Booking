@@ -20,15 +20,15 @@ public class TravelServiceController {
     @GetMapping("list")
     public List<TravelServiceDto> getServices(
             @Parameter(description = "Type of travel service", schema = @Schema(allowableValues = {"flight", "hotel", "tour"}))
-            @RequestParam(name = "type", required = false) String type
+            @RequestParam(required = false) String type
     ) {
         return travelService.getServices(type);
     }
 
-    @GetMapping("details")
+    @GetMapping("details/{id}")
     public TravelServiceDetailsDto getServiceDetails(
             @Parameter(description = "ID of the travel service")
-            @RequestParam(name = "id") Long id
+            @PathVariable Long id
     ) {
         return travelService.getServiceDetails(id);
     }
