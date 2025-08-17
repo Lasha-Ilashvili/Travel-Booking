@@ -1,0 +1,57 @@
+package com.finalproject.travelbooking.travelservice.entity.base;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
+
+@Entity
+@Inheritance(strategy = InheritanceType.JOINED)
+@Table(name = "travel_services")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public abstract class TravelServiceEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Type type;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Status status;
+
+    @Column(nullable = false)
+    private String title;
+
+    @Column(nullable = false)
+    private String place;
+
+    @Column(nullable = false)
+    private Integer capacity;
+
+    @Column(name = "remaining_slots", nullable = false)
+    private Integer remainingSlots;
+
+    @Column(name = "start_time", nullable = false)
+    private LocalDateTime startTime;
+
+    @Column(name = "end_time", nullable = false)
+    private LocalDateTime endTime;
+
+    @ElementCollection
+    @CollectionTable(name = "slot_details", joinColumns = @JoinColumn(name = "service_id"))
+    @Column(name = "detail", nullable = false)
+    private Set<String> slotDetails = new HashSet<>();
+
+    public enum Type {FLIGHT, HOTEL, TOUR}
+
+    public enum Status {ACTIVE, COMPLETED, EXPIRED}
+}

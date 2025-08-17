@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: TravelBooking
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/travelbookdb
+    username: postgres
+    password:
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
