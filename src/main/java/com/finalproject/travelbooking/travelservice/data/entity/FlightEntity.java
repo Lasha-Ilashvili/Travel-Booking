@@ -3,13 +3,14 @@ package com.finalproject.travelbooking.travelservice.data.entity;
 import com.finalproject.travelbooking.travelservice.data.entity.base.TravelServiceEntity;
 import jakarta.persistence.*;
 import lombok.*;
+import lombok.experimental.SuperBuilder;
 
 @Entity
 @Table(name = "flights")
+@SuperBuilder
+@NoArgsConstructor
 @Getter
 @Setter
-@NoArgsConstructor
-@AllArgsConstructor
 public class FlightEntity extends TravelServiceEntity {
 
     @Column(nullable = false)
