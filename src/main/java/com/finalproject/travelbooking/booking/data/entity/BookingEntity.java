@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "bookings")
+@Builder
 @Getter
 @Setter
 @NoArgsConstructor
@@ -32,4 +33,9 @@ public class BookingEntity {
 
     @Column(name = "booking_time", nullable = false)
     private LocalDateTime bookingTime;
+
+    @Column(nullable = false)
+    private Status status;
+
+    public enum Status {ACTIVE, CANCELLED, COMPLETED}
 }
