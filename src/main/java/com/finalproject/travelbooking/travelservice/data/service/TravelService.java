@@ -24,6 +24,11 @@ public class TravelService {
                 travelServiceRepository.findAll() :
                 travelServiceRepository.findByType(valueOf(TravelServiceEntity.Type.class, type.toUpperCase()));
 
-        return response.stream().map(travelServiceMapper::toDto).toList();
+        return response.stream()
+                .filter(entity ->
+                        entity.getStatus() == TravelServiceEntity.Status.ACTIVE && entity.getRemainingSlots() > 0
+                )
+                .map(travelServiceMapper::toDto)
+                .toList();
     }
 }
