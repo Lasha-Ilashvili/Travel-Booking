@@ -50,6 +50,7 @@ public abstract class TravelServiceEntity {
     @ElementCollection
     @CollectionTable(name = "slot_details", joinColumns = @JoinColumn(name = "service_id"))
     @Column(name = "detail", nullable = false)
+    @Builder.Default
     private Set<String> slotDetails = new HashSet<>();
 
     public enum Type {FLIGHT, HOTEL, TOUR}
