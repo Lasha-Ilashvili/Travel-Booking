@@ -18,7 +18,4 @@ public class TourEntity extends TravelServiceEntity {
 
     @Column(nullable = false)
     private String language;
-
-    @Column(name = "group_size", nullable = false)
-    private Integer groupSize;
 }
