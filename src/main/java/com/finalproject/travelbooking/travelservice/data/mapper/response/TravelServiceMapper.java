@@ -1,4 +1,4 @@
-package com.finalproject.travelbooking.travelservice.data.mapper.response.list;
+package com.finalproject.travelbooking.travelservice.data.mapper.response;
 
 import com.finalproject.travelbooking.travelservice.data.entity.FlightEntity;
 import com.finalproject.travelbooking.travelservice.data.entity.HotelEntity;

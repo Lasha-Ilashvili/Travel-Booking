@@ -1,8 +1,8 @@
 package com.finalproject.travelbooking.travelservice.data.service;
 
 import com.finalproject.travelbooking.travelservice.data.entity.base.TravelServiceEntity;
-import com.finalproject.travelbooking.travelservice.data.mapper.response.details.TravelServiceDetailsMapper;
-import com.finalproject.travelbooking.travelservice.data.mapper.response.list.TravelServiceMapper;
+import com.finalproject.travelbooking.travelservice.data.mapper.response.TravelServiceDetailsMapper;
+import com.finalproject.travelbooking.travelservice.data.mapper.response.TravelServiceMapper;
 import com.finalproject.travelbooking.travelservice.data.repository.TravelServiceRepository;
 import com.finalproject.travelbooking.travelservice.domain.dto.response.details.base.TravelServiceDetailsDto;
 import com.finalproject.travelbooking.travelservice.domain.dto.response.list.base.TravelServiceDto;
