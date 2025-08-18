@@ -1,7 +1,6 @@
 package com.finalproject.travelbooking.util.aspect;
 
 import com.finalproject.travelbooking.util.exception.TravelBookingException;
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -21,8 +20,14 @@ import java.util.Collection;
 @Slf4j
 public class LoggingAspect {
 
+    private static final String NO_ARGS = "no args";
+
     @Pointcut("execution(* com.finalproject.travelbooking..*.*Service.*(..))")
     public void serviceLayer() {
+    }
+
+    @Pointcut("execution(* com.finalproject.travelbooking..*.*Controller.*(..))")
+    public void controllerLayer() {
     }
 
     @Pointcut("@annotation(org.springframework.web.bind.annotation.ExceptionHandler)")
@@ -33,7 +38,7 @@ public class LoggingAspect {
     public Object logAroundService(ProceedingJoinPoint joinPoint) throws Throwable {
         String methodName = extractShortMethodName(joinPoint);
 
-        log.info("Calling {} with {}", methodName, joinPoint.getArgs().length > 0 ? formatArgs(joinPoint) : "no args");
+        log.info("Calling {} with {}", methodName, joinPoint.getArgs().length > 0 ? formatArgs(joinPoint) : NO_ARGS);
 
         try {
             Object result = joinPoint.proceed();
@@ -52,13 +57,29 @@ public class LoggingAspect {
         }
     }
 
-    @AfterThrowing(pointcut = "serviceLayer()", throwing = "exception")
+    @Around("controllerLayer()")
+    public Object logAroundController(ProceedingJoinPoint joinPoint) throws Throwable {
+        String methodName = extractShortMethodName(joinPoint);
+
+        log.info("Controller {} called with {}", methodName, joinPoint.getArgs().length > 0 ? formatArgs(joinPoint) : NO_ARGS);
+
+        try {
+            Object result = joinPoint.proceed();
+            log.info("{} completed successfully", methodName);
+            return result;
+        } catch (Exception e) {
+            log.error("{} failed: {}", methodName, e.getClass().getSimpleName());
+            throw e;
+        }
+    }
+
+    @AfterThrowing(pointcut = "serviceLayer() || controllerLayer()", throwing = "exception")
     public void logServiceException(JoinPoint joinPoint, Exception exception) {
         String methodName = extractShortMethodName(joinPoint);
 
         if (exception instanceof TravelBookingException travelEx) {
             if (travelEx.getHttpStatus().is4xxClientError()) {
-                log.warn("{} - Client error: {}", methodName, travelEx.getMessage());
+                log.error("{} - Client error: {}", methodName, travelEx.getMessage());
             } else {
                 log.error("{} - Server error: {}", methodName, travelEx.getMessage(), travelEx);
             }
@@ -67,23 +88,21 @@ public class LoggingAspect {
         }
     }
 
-    @Around(value = "exceptionHandlerMethods() && args(ex, request, ..)", argNames = "joinPoint,ex,request")
-    public Object logExceptionHandling(ProceedingJoinPoint joinPoint, Exception ex, HttpServletRequest request) throws Throwable {
+    @Around(value = "exceptionHandlerMethods() && args(ex, ..)", argNames = "joinPoint,ex")
+    public Object logExceptionHandling(ProceedingJoinPoint joinPoint, Exception ex) throws Throwable {
         String handlerName = extractShortMethodName(joinPoint);
-        String uri = request.getRequestURI();
 
         if (ex instanceof TravelBookingException travelEx) {
             if (travelEx.getHttpStatus().is4xxClientError()) {
-                log.warn("Handler {} - Client error at {}: {}", handlerName, uri, travelEx.getMessage());
+                log.error("Handler {} - Client error: {}", handlerName, travelEx.getMessage());
             } else {
-                log.error("Handler {} - Server error at {}: {}", handlerName, uri, travelEx.getMessage(), travelEx);
+                log.error("Handler {} - Server error: {}", handlerName, travelEx.getMessage(), travelEx);
             }
         } else {
-            if (handlerName.contains("NotFound") || handlerName.contains("BadRequest")) {
-                log.warn("Handler {} at {}: {}", handlerName, uri, ex.getMessage());
-            } else {
-                log.error("Handler {} at {}: {}", handlerName, ex.getClass().getSimpleName(), ex.getMessage(), ex);
-            }
+            log.error("Handler {} handling exception {}: {}",
+                    handlerName,
+                    ex.getClass().getSimpleName(),
+                    ex.getMessage());
         }
 
         return joinPoint.proceed();
@@ -96,7 +115,7 @@ public class LoggingAspect {
     private static String formatArgs(JoinPoint joinPoint) {
         Object[] args = joinPoint.getArgs();
 
-        if (args.length == 0) return "no args";
+        if (args.length == 0) return NO_ARGS;
 
         if (args.length == 1) return formatValue(args[0]);
 
