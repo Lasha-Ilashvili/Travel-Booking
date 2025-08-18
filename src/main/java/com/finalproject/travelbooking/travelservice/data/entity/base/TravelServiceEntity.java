@@ -53,7 +53,18 @@ public abstract class TravelServiceEntity {
     @Builder.Default
     private Set<String> slotDetails = new HashSet<>();
 
-    public enum Type {FLIGHT, HOTEL, TOUR}
+    public enum Type {
+        FLIGHT, HOTEL, TOUR;
+
+        public static boolean isValidType(String type) {
+            for (Type t : Type.values()) {
+                if (t.name().equalsIgnoreCase(type)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
 
     public enum Status {ACTIVE, COMPLETED, EXPIRED}
 }

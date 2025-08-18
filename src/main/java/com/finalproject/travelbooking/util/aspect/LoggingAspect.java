@@ -67,7 +67,7 @@ public class LoggingAspect {
         }
     }
 
-    @Around(value = "exceptionHandlerMethods() && args(ex, request, ..)")
+    @Around(value = "exceptionHandlerMethods() && args(ex, request, ..)", argNames = "joinPoint,ex,request")
     public Object logExceptionHandling(ProceedingJoinPoint joinPoint, Exception ex, HttpServletRequest request) throws Throwable {
         String handlerName = extractShortMethodName(joinPoint);
         String uri = request.getRequestURI();

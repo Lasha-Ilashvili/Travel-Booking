@@ -6,11 +6,12 @@ import com.finalproject.travelbooking.travelservice.data.mapper.response.list.Tr
 import com.finalproject.travelbooking.travelservice.data.repository.TravelServiceRepository;
 import com.finalproject.travelbooking.travelservice.domain.dto.response.details.base.TravelServiceDetailsDto;
 import com.finalproject.travelbooking.travelservice.domain.dto.response.list.base.TravelServiceDto;
-import jakarta.validation.constraints.NotNull;
+import com.finalproject.travelbooking.util.exception.TravelBookingException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 
+import java.util.Arrays;
 import java.util.List;
 
 import static com.finalproject.travelbooking.travelservice.data.entity.base.TravelServiceEntity.Status.ACTIVE;
@@ -26,16 +27,25 @@ public class TravelService {
     private final TravelServiceDetailsMapper travelServiceDetailsMapper;
 
     public List<TravelServiceDto> getServices(@Nullable final String type) {
-        List<TravelServiceEntity> response = (type == null || type.isBlank())
-                ? travelServiceRepository.findByStatus(ACTIVE)
-                : travelServiceRepository.findByTypeAndStatus(valueOf(TravelServiceEntity.Type.class, type.toUpperCase()), ACTIVE);
+        if (type == null || type.isBlank()) {
+            return travelServiceRepository.findByStatus(ACTIVE).stream()
+                    .map(travelServiceMapper::toDto)
+                    .toList();
+        }
+
+        if (!TravelServiceEntity.Type.isValidType(type)) {
+            throw TravelBookingException.validationError("Invalid travel service type: " + type + ". Allowed values are: " +
+                    Arrays.stream(TravelServiceEntity.Type.values()).map(t -> t.name().toLowerCase()).toList());
+        }
+
+        List<TravelServiceEntity> response = travelServiceRepository.findByTypeAndStatus(valueOf(TravelServiceEntity.Type.class, type.toUpperCase()), ACTIVE);
 
         return response.stream().map(travelServiceMapper::toDto).toList();
     }
 
-    public TravelServiceDetailsDto getServiceDetails(@NotNull Long id) {
+    public TravelServiceDetailsDto getServiceDetails(Long id) {
         return travelServiceRepository.findByIdAndStatus(id, ACTIVE)
                 .map(travelServiceDetailsMapper::toDto)
-                .orElseThrow(() -> new IllegalArgumentException("Travel service with ID " + id + " not found"));
+                .orElseThrow(() -> TravelBookingException.notFound("Travel service with ID " + id + " not found"));
     }
 }
