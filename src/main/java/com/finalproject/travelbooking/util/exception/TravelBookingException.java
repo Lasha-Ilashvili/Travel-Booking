@@ -17,10 +17,6 @@ public class TravelBookingException extends RuntimeException {
         return new TravelBookingException(HttpStatus.NOT_FOUND, message);
     }
 
-    public static TravelBookingException validationError(final String message) {
-        return new TravelBookingException(HttpStatus.BAD_REQUEST, message);
-    }
-
     public static TravelBookingException businessError(final String message) {
         return new TravelBookingException(HttpStatus.UNPROCESSABLE_ENTITY, message);
     }
