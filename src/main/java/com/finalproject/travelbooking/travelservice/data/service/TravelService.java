@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-import static com.finalproject.travelbooking.travelservice.data.entity.base.TravelServiceEntity.Status.ACTIVE;
+import static com.finalproject.travelbooking.travelservice.data.entity.base.TravelServiceEntity.Status.AVAILABLE;
 import static java.lang.Enum.valueOf;
 import static java.lang.String.format;
 
@@ -31,17 +31,17 @@ public class TravelService {
         List<TravelServiceEntity> services;
 
         services = (type == null || type.isBlank()) ?
-                travelServiceRepository.findByStatus(ACTIVE) :
+                travelServiceRepository.findByStatus(AVAILABLE) :
                 travelServiceRepository.findByTypeAndStatus(
                         valueOf(TravelServiceEntity.Type.class, type.toUpperCase()),
-                        ACTIVE
+                        AVAILABLE
                 );
 
         return services.stream().map(travelServiceMapper::toDto).toList();
     }
 
     public TravelServiceDetailsResponseDto getServiceDetails(final Long id) {
-        return travelServiceRepository.findByIdAndStatus(id, ACTIVE)
+        return travelServiceRepository.findByIdAndStatus(id, AVAILABLE)
                 .map(travelServiceDetailsMapper::toDto)
                 .orElseThrow(() -> TravelBookingException.notFound(format(ErrorMessages.SERVICE_NOT_FOUND, id)));
     }

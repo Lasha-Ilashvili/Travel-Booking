@@ -27,7 +27,8 @@ public abstract class TravelServiceEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private Status status;
+    @Builder.Default
+    private Status status = Status.AVAILABLE;
 
     @Column(nullable = false)
     private String title;
@@ -55,5 +56,5 @@ public abstract class TravelServiceEntity {
 
     public enum Type {FLIGHT, HOTEL, TOUR}
 
-    public enum Status {ACTIVE, COMPLETED, EXPIRED}
+    public enum Status {AVAILABLE, SOLD_OUT, EXPIRED}
 }

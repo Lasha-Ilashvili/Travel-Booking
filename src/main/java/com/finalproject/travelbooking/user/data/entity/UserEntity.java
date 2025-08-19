@@ -41,5 +41,6 @@ public class UserEntity {
     private String mobileNumber;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
     private List<BookingEntity> bookings = new ArrayList<>();
 }
