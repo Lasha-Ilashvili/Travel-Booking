@@ -1,4 +1,4 @@
-package com.finalproject.travelbooking.user.data.context;
+package com.finalproject.travelbooking.util.component;
 
 import com.finalproject.travelbooking.user.data.entity.UserEntity;
 import lombok.Getter;

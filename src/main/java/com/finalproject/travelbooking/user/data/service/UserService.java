@@ -1,6 +1,6 @@
 package com.finalproject.travelbooking.user.data.service;
 
-import com.finalproject.travelbooking.user.data.context.CurrentUserContext;
+import com.finalproject.travelbooking.util.component.CurrentUserContext;
 import com.finalproject.travelbooking.user.data.entity.UserEntity;
 import com.finalproject.travelbooking.user.data.mapper.UserProfileMapper;
 import com.finalproject.travelbooking.user.data.mapper.UserRegistrationMapper;

@@ -1,6 +1,6 @@
 package com.finalproject.travelbooking.util.validation.aspect;
 
-import com.finalproject.travelbooking.user.data.context.CurrentUserContext;
+import com.finalproject.travelbooking.util.component.CurrentUserContext;
 import com.finalproject.travelbooking.user.data.repository.UserRepository;
 import com.finalproject.travelbooking.util.validation.annotation.RequiresAuth;
 import com.finalproject.travelbooking.util.validation.annotation.Uid;
