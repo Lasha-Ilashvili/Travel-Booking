@@ -30,7 +30,7 @@ public class LoggingAspect {
     }
 
     @Around("serviceLayer()")
-    public Object logAroundService(ProceedingJoinPoint joinPoint) throws Throwable {
+    public Object logAroundService(final ProceedingJoinPoint joinPoint) throws Throwable {
         String methodName = extractShortMethodName(joinPoint);
 
         log.info("Calling {} with {}", methodName, joinPoint.getArgs().length > 0 ? formatArgs(joinPoint) : NO_ARGS);
@@ -48,7 +48,7 @@ public class LoggingAspect {
     }
 
     @Around(value = "exceptionHandlerMethods() && args(ex, ..)", argNames = "joinPoint,ex")
-    public Object logExceptionHandling(ProceedingJoinPoint joinPoint, Exception ex) throws Throwable {
+    public Object logExceptionHandling(final ProceedingJoinPoint joinPoint, final Exception ex) throws Throwable {
         String handlerName = extractShortMethodName(joinPoint);
 
         if (ex instanceof TravelBookingException travelEx) {
@@ -67,11 +67,11 @@ public class LoggingAspect {
         return joinPoint.proceed();
     }
 
-    private static String extractShortMethodName(JoinPoint joinPoint) {
+    private static String extractShortMethodName(final JoinPoint joinPoint) {
         return joinPoint.getSignature().getDeclaringType().getSimpleName() + "." + joinPoint.getSignature().getName();
     }
 
-    private static String formatArgs(JoinPoint joinPoint) {
+    private static String formatArgs(final JoinPoint joinPoint) {
         Object[] args = joinPoint.getArgs();
 
         if (args.length == 0) return NO_ARGS;
@@ -90,7 +90,7 @@ public class LoggingAspect {
         return result.toString();
     }
 
-    private static String formatValue(Object value) {
+    private static String formatValue(final Object value) {
         if (value == null) return "null";
 
         if (value.getClass().isArray()) return "Array[...]";

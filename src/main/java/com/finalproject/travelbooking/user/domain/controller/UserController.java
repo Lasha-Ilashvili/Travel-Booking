@@ -43,7 +43,7 @@ public class UserController {
     @ResponseStatus(HttpStatus.CREATED)
     public UserRegistrationResponseDto register(
             @Parameter(description = "User registration details", required = true)
-            @RequestBody @Valid UserRegistrationRequestDto requestDto
+            @RequestBody @Valid final UserRegistrationRequestDto requestDto
     ) {
         return userService.register(requestDto);
     }
@@ -61,7 +61,7 @@ public class UserController {
     @ResponseStatus(HttpStatus.OK)
     public UserProfileResponseDto getUserProfile(
             @Parameter(description = "User unique identifier", required = true)
-            @PathVariable @Pattern(regexp = UID_PATTERN, message = UID_INVALID) String uid
+            @PathVariable @Pattern(regexp = UID_PATTERN, message = UID_INVALID) final String uid
     ) {
         return userService.getUserProfile(uid);
     }
@@ -82,10 +82,10 @@ public class UserController {
     @ResponseStatus(HttpStatus.OK)
     public UserUpdateResponseDto updateUser(
             @Parameter(description = "User unique identifier", required = true)
-            @PathVariable @Pattern(regexp = UID_PATTERN, message = UID_INVALID) String uid,
+            @PathVariable @Pattern(regexp = UID_PATTERN, message = UID_INVALID) final String uid,
 
             @Parameter(description = "User update details", required = true)
-            @RequestBody @Valid UserUpdateRequestDto updateDto
+            @RequestBody @Valid final UserUpdateRequestDto updateDto
     ) {
         return userService.updateUser(uid, updateDto);
     }
@@ -101,7 +101,7 @@ public class UserController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteUser(
             @Parameter(description = "User unique identifier", required = true)
-            @PathVariable @Pattern(regexp = UID_PATTERN, message = UID_INVALID) String uid
+            @PathVariable @Pattern(regexp = UID_PATTERN, message = UID_INVALID) final String uid
     ) {
         userService.deleteUser(uid);
     }

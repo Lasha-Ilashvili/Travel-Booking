@@ -40,7 +40,7 @@ public class TravelService {
         return services.stream().map(travelServiceMapper::toDto).toList();
     }
 
-    public TravelServiceDetailsResponseDto getServiceDetails(Long id) {
+    public TravelServiceDetailsResponseDto getServiceDetails(final Long id) {
         return travelServiceRepository.findByIdAndStatus(id, ACTIVE)
                 .map(travelServiceDetailsMapper::toDto)
                 .orElseThrow(() -> TravelBookingException.notFound(format(ErrorMessages.SERVICE_NOT_FOUND, id)));

@@ -44,13 +44,13 @@ public class UserService {
     }
 
     @RequiresAuth
-    public UserProfileResponseDto getUserProfile(@Uid String ignoredUid) {
+    public UserProfileResponseDto getUserProfile(@Uid final String ignoredUid) {
         return userProfileMapper.toUserProfileDto(currentUserContext.getUser());
     }
 
     @RequiresAuth
     @Transactional
-    public UserUpdateResponseDto updateUser(@Uid String ignoredUid, final UserUpdateRequestDto updateDto) {
+    public UserUpdateResponseDto updateUser(@Uid final String ignoredUid, final UserUpdateRequestDto updateDto) {
         UserEntity userEntity = currentUserContext.getUser();
 
         UserUpdateRequestDto normalizedDto = updateDto.normalizedWith(userEntity);
@@ -68,7 +68,7 @@ public class UserService {
 
     @RequiresAuth
     @Transactional
-    public void deleteUser(@Uid String ignoredUid) {
+    public void deleteUser(@Uid final String ignoredUid) {
         userRepository.delete(currentUserContext.getUser());
     }
 

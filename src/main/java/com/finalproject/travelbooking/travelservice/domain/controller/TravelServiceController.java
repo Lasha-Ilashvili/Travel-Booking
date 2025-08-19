@@ -47,7 +47,7 @@ public class TravelServiceController {
     @ResponseStatus(HttpStatus.OK)
     public List<TravelServiceResponseDto> getServices(
             @Parameter(schema = @Schema(allowableValues = {"flight", "hotel", "tour"}))
-            @RequestParam(required = false) @ValidTravelServiceType String type
+            @RequestParam(required = false) @ValidTravelServiceType final String type
     ) {
         return travelService.getServices(type);
     }
@@ -65,7 +65,7 @@ public class TravelServiceController {
     @ResponseStatus(HttpStatus.OK)
     public TravelServiceDetailsResponseDto getServiceDetails(
             @Parameter(example = "1")
-            @PathVariable @Positive Long id
+            @PathVariable @Positive final Long id
     ) {
         return travelService.getServiceDetails(id);
     }

@@ -9,7 +9,7 @@ import java.util.Arrays;
 class ValidTravelServiceTypeImpl implements ConstraintValidator<ValidTravelServiceType, String> {
 
     @Override
-    public boolean isValid(String value, ConstraintValidatorContext context) {
+    public boolean isValid(final String value, final ConstraintValidatorContext context) {
         if (value == null || value.isBlank()) return true;
 
         return Arrays.stream(TravelServiceEntity.Type.values())

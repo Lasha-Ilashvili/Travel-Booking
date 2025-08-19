@@ -38,7 +38,7 @@ import static java.lang.String.format;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(TravelBookingException.class)
-    public ResponseEntity<Entry<String, String>> handleTravelBookingException(TravelBookingException ex) {
+    public ResponseEntity<Entry<String, String>> handleTravelBookingException(final TravelBookingException ex) {
         return createErrorResponse(ex.getHttpStatus(), ex.getMessage());
     }
 
@@ -52,7 +52,7 @@ public class GlobalExceptionHandler {
             HttpMessageNotReadableException.class,
             IllegalArgumentException.class
     })
-    public ResponseEntity<Entry<String, String>> handleBadRequest(Exception ex) {
+    public ResponseEntity<Entry<String, String>> handleBadRequest(final Exception ex) {
         String message = switch (ex) {
             case MethodArgumentNotValidException validationEx -> extractValidationErrors(validationEx);
 
@@ -86,7 +86,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler({NoHandlerFoundException.class, NoResourceFoundException.class, EmptyResultDataAccessException.class})
-    public ResponseEntity<Entry<String, String>> handleNotFound(Exception ex) {
+    public ResponseEntity<Entry<String, String>> handleNotFound(final Exception ex) {
         String message = switch (ex) {
             case NoHandlerFoundException noHandler ->
                     format(ENDPOINT_NOT_FOUND, noHandler.getHttpMethod(), noHandler.getRequestURL());
@@ -100,7 +100,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
-    public ResponseEntity<Entry<String, String>> handleMethodNotSupported(HttpRequestMethodNotSupportedException ex) {
+    public ResponseEntity<Entry<String, String>> handleMethodNotSupported(final HttpRequestMethodNotSupportedException ex) {
         String message = format(METHOD_NOT_SUPPORTED, ex.getMethod());
         return createErrorResponse(HttpStatus.METHOD_NOT_ALLOWED, message);
     }
@@ -116,7 +116,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler({TimeoutException.class, ConnectException.class, SocketTimeoutException.class})
-    public ResponseEntity<Entry<String, String>> handleServiceUnavailable(Exception ex) {
+    public ResponseEntity<Entry<String, String>> handleServiceUnavailable(final Exception ex) {
         String message = switch (ex) {
             case TimeoutException ignored -> REQUEST_TIMEOUT;
             case SocketTimeoutException ignored -> CONNECTION_TIMEOUT;
@@ -127,7 +127,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler({DataAccessException.class, SQLException.class, NullPointerException.class, RuntimeException.class})
-    public ResponseEntity<Entry<String, String>> handleInternalServerError(Exception ex) {
+    public ResponseEntity<Entry<String, String>> handleInternalServerError(final Exception ex) {
         String message = switch (ex) {
             case DataAccessException ignored -> DATABASE_OPERATION_FAILED;
             case SQLException ignored -> DATABASE_OPERATION_FAILED;
@@ -138,23 +138,23 @@ public class GlobalExceptionHandler {
         return createErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR, message);
     }
 
-    private static ResponseEntity<Entry<String, String>> createErrorResponse(HttpStatus status, String message) {
+    private static ResponseEntity<Entry<String, String>> createErrorResponse(final HttpStatus status, final String message) {
         return ResponseEntity.status(status).body(new SimpleEntry<>("message", message));
     }
 
-    private static String extractValidationErrors(MethodArgumentNotValidException ex) {
+    private static String extractValidationErrors(final MethodArgumentNotValidException ex) {
         return ex.getBindingResult().getFieldErrors().stream()
                 .map(DefaultMessageSourceResolvable::getDefaultMessage)
                 .collect(Collectors.joining(", "));
     }
 
-    private static String extractConstraintViolations(ConstraintViolationException ex) {
+    private static String extractConstraintViolations(final ConstraintViolationException ex) {
         return ex.getConstraintViolations().stream()
                 .map(ConstraintViolation::getMessage)
                 .collect(Collectors.joining(", "));
     }
 
-    private static String extractHandlerMethodValidationErrors(HandlerMethodValidationException ex) {
+    private static String extractHandlerMethodValidationErrors(final HandlerMethodValidationException ex) {
         return ex.getAllErrors().stream()
                 .map(MessageSourceResolvable::getDefaultMessage)
                 .collect(Collectors.joining(", "));

@@ -28,7 +28,7 @@ public class AuthValidationAspect {
     private final CurrentUserContext currentUserContext;
 
     @Around("@annotation(com.finalproject.travelbooking.util.validation.annotation.user.RequiresAuth)")
-    public Object validateUser(ProceedingJoinPoint joinPoint) throws Throwable {
+    public Object validateUser(final ProceedingJoinPoint joinPoint) throws Throwable {
         MethodSignature signature = (MethodSignature) joinPoint.getSignature();
         Method method = signature.getMethod();
 
@@ -42,7 +42,7 @@ public class AuthValidationAspect {
         return joinPoint.proceed();
     }
 
-    private String findUidParamValue(Method method, Object[] args) {
+    private String findUidParamValue(final Method method, final Object[] args) {
         Parameter[] parameters = method.getParameters();
         return IntStream.range(0, parameters.length)
                 .filter(i -> parameters[i].isAnnotationPresent(Uid.class))
