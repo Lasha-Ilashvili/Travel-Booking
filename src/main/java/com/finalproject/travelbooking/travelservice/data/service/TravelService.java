@@ -1,6 +1,7 @@
 package com.finalproject.travelbooking.travelservice.data.service;
 
 import com.finalproject.travelbooking.travelservice.data.entity.base.TravelServiceEntity;
+import com.finalproject.travelbooking.travelservice.data.entity.base.TravelServiceEntity.Type;
 import com.finalproject.travelbooking.travelservice.data.mapper.TravelServiceDetailsMapper;
 import com.finalproject.travelbooking.travelservice.data.mapper.TravelServiceMapper;
 import com.finalproject.travelbooking.travelservice.data.repository.TravelServiceRepository;
@@ -15,7 +16,6 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 import static com.finalproject.travelbooking.travelservice.data.entity.base.TravelServiceEntity.Status.AVAILABLE;
-import static java.lang.Enum.valueOf;
 import static java.lang.String.format;
 
 @Service
@@ -28,14 +28,9 @@ public class TravelService {
     private final TravelServiceDetailsMapper travelServiceDetailsMapper;
 
     public List<TravelServiceResponseDto> getServices(@Nullable final String type) {
-        List<TravelServiceEntity> services;
-
-        services = (type == null || type.isBlank()) ?
+        List<TravelServiceEntity> services = (type == null || type.isBlank()) ?
                 travelServiceRepository.findByStatus(AVAILABLE) :
-                travelServiceRepository.findByTypeAndStatus(
-                        valueOf(TravelServiceEntity.Type.class, type.toUpperCase()),
-                        AVAILABLE
-                );
+                travelServiceRepository.findByTypeAndStatus(Type.valueOf(type.toUpperCase()), AVAILABLE);
 
         return services.stream().map(travelServiceMapper::toDto).toList();
     }
