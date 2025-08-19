@@ -31,6 +31,8 @@ import java.util.Map.Entry;
 import java.util.concurrent.TimeoutException;
 import java.util.stream.Collectors;
 
+import static com.finalproject.travelbooking.util.validation.constants.ErrorMessages.*;
+import static java.lang.String.format;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -64,20 +66,20 @@ public class GlobalExceptionHandler {
                     .collect(Collectors.joining(", "));
 
             case MissingServletRequestParameterException missingParam ->
-                    String.format("Required parameter '%s' is missing", missingParam.getParameterName());
+                    format(REQUIRED_PARAMETER_MISSING, missingParam.getParameterName());
 
             case MethodArgumentTypeMismatchException typeMismatch -> {
                 Class<?> requiredType = typeMismatch.getRequiredType();
                 String typeName = requiredType != null ? requiredType.getSimpleName() : "unknown";
-                yield String.format("Invalid value '%s' for parameter '%s'. Expected type: %s",
+                yield format(INVALID_PARAMETER_VALUE,
                         typeMismatch.getValue(), typeMismatch.getName(), typeName);
             }
 
-            case HttpMessageNotReadableException ignored -> "Malformed JSON request";
+            case HttpMessageNotReadableException ignored -> MALFORMED_JSON_REQUEST;
 
             case IllegalArgumentException illegalArg -> illegalArg.getMessage();
 
-            default -> "Bad request";
+            default -> BAD_REQUEST;
         };
 
         return createErrorResponse(HttpStatus.BAD_REQUEST, message);
@@ -87,14 +89,11 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Entry<String, String>> handleNotFound(Exception ex) {
         String message = switch (ex) {
             case NoHandlerFoundException noHandler ->
-                    String.format("Endpoint not found: %s %s", noHandler.getHttpMethod(), noHandler.getRequestURL());
+                    format(ENDPOINT_NOT_FOUND, noHandler.getHttpMethod(), noHandler.getRequestURL());
 
-            case NoResourceFoundException noResource ->
-                    String.format("Resource not found: %s", noResource.getResourcePath());
+            case NoResourceFoundException noResource -> format(RESOURCE_NOT_FOUND_ARG, noResource.getResourcePath());
 
-            case EmptyResultDataAccessException ignored -> "Requested resource not found";
-
-            default -> "Resource not found";
+            default -> RESOURCE_NOT_FOUND;
         };
 
         return createErrorResponse(HttpStatus.NOT_FOUND, message);
@@ -102,27 +101,26 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<Entry<String, String>> handleMethodNotSupported(HttpRequestMethodNotSupportedException ex) {
-        String message = String.format("HTTP method '%s' is not supported for this endpoint", ex.getMethod());
+        String message = format(METHOD_NOT_SUPPORTED, ex.getMethod());
         return createErrorResponse(HttpStatus.METHOD_NOT_ALLOWED, message);
     }
 
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     public ResponseEntity<Entry<String, String>> handleUnsupportedMediaType() {
-        return createErrorResponse(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Unsupported media type");
+        return createErrorResponse(HttpStatus.UNSUPPORTED_MEDIA_TYPE, UNSUPPORTED_MEDIA_TYPE);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Entry<String, String>> handleDataIntegrityViolation() {
-        return createErrorResponse(HttpStatus.CONFLICT, "Operation conflicts with existing data");
+        return createErrorResponse(HttpStatus.CONFLICT, DATA_INTEGRITY_VIOLATION);
     }
 
     @ExceptionHandler({TimeoutException.class, ConnectException.class, SocketTimeoutException.class})
     public ResponseEntity<Entry<String, String>> handleServiceUnavailable(Exception ex) {
         String message = switch (ex) {
-            case TimeoutException ignored -> "Request timeout. Please try again later.";
-            case ConnectException ignored -> "Service temporarily unavailable. Please try again later.";
-            case SocketTimeoutException ignored -> "Connection timeout. Please try again later.";
-            default -> "Service temporarily unavailable.";
+            case TimeoutException ignored -> REQUEST_TIMEOUT;
+            case SocketTimeoutException ignored -> CONNECTION_TIMEOUT;
+            default -> SERVICE_UNAVAILABLE;
         };
 
         return createErrorResponse(HttpStatus.SERVICE_UNAVAILABLE, message);
@@ -131,13 +129,10 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({DataAccessException.class, SQLException.class, NullPointerException.class, RuntimeException.class})
     public ResponseEntity<Entry<String, String>> handleInternalServerError(Exception ex) {
         String message = switch (ex) {
-            case DataAccessException ignored -> "Database operation failed. Please try again later.";
-
-            case SQLException ignored -> "Database operation failed. Please try again later.";
-
-            case NullPointerException ignored -> "An internal error occurred. Please try again later.";
-
-            default -> "An unexpected error occurred. Please try again later.";
+            case DataAccessException ignored -> DATABASE_OPERATION_FAILED;
+            case SQLException ignored -> DATABASE_OPERATION_FAILED;
+            case NullPointerException ignored -> INTERNAL_ERROR;
+            default -> UNEXPECTED_ERROR;
         };
 
         return createErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR, message);

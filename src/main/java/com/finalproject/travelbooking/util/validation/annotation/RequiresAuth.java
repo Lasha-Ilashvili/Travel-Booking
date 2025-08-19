@@ -1,4 +1,4 @@
-package com.finalproject.travelbooking.util.annotation;
+package com.finalproject.travelbooking.util.validation.annotation;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

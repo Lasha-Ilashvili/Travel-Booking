@@ -1,4 +1,4 @@
-package com.finalproject.travelbooking.util.aspect;
+package com.finalproject.travelbooking.util.logging;
 
 import com.finalproject.travelbooking.util.exception.TravelBookingException;
 import lombok.extern.slf4j.Slf4j;

@@ -1,17 +1,20 @@
 package com.finalproject.travelbooking.user.data.service;
 
 import com.finalproject.travelbooking.user.data.entity.UserEntity;
+import com.finalproject.travelbooking.user.data.mapper.UserProfileMapper;
 import com.finalproject.travelbooking.user.data.mapper.UserRegistrationMapper;
 import com.finalproject.travelbooking.user.data.mapper.UserUpdateMapper;
 import com.finalproject.travelbooking.user.data.repository.UserRepository;
 import com.finalproject.travelbooking.user.domain.dto.request.UserRegistrationRequestDto;
 import com.finalproject.travelbooking.user.domain.dto.request.UserUpdateRequestDto;
+import com.finalproject.travelbooking.user.domain.dto.response.UserProfileResponseDto;
 import com.finalproject.travelbooking.user.domain.dto.response.UserRegistrationResponseDto;
 import com.finalproject.travelbooking.user.domain.dto.response.UserUpdateResponseDto;
-import com.finalproject.travelbooking.util.annotation.RequiresAuth;
-import com.finalproject.travelbooking.util.annotation.Uid;
-import com.finalproject.travelbooking.util.aspect.AuthValidationAspect;
+import com.finalproject.travelbooking.util.validation.annotation.RequiresAuth;
+import com.finalproject.travelbooking.util.validation.annotation.Uid;
+import com.finalproject.travelbooking.util.validation.aspect.AuthValidationAspect;
 import com.finalproject.travelbooking.util.exception.TravelBookingException;
+import com.finalproject.travelbooking.util.validation.constants.ErrorMessages;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,9 +27,9 @@ import java.util.function.Supplier;
 public class UserService {
 
     private final UserRepository userRepository;
-
     private final UserRegistrationMapper userRegistrationMapper;
     private final UserUpdateMapper userUpdateMapper;
+    private final UserProfileMapper userProfileMapper;
 
     @Transactional
     public UserRegistrationResponseDto register(final UserRegistrationRequestDto requestDto) {
@@ -40,26 +43,35 @@ public class UserService {
 
     @RequiresAuth
     @Transactional
-    public UserUpdateResponseDto updateUser(@Uid String ignoredUid, UserUpdateRequestDto updateDto) {
-        if (!updateDto.hasUpdates()) throw TravelBookingException.businessError("No update data provided");
-
-        checkDuplicateUser(null, updateDto.email(), updateDto.username(), updateDto.mobileNumber());
-
+    public UserUpdateResponseDto updateUser(@Uid String ignoredUid, final UserUpdateRequestDto updateDto) {
         UserEntity userEntity = AuthValidationAspect.currentUser.get();
 
-        userUpdateMapper.updateUserFromDto(userEntity, updateDto);
+        UserUpdateRequestDto normalizedDto = updateDto.normalizedWith(userEntity);
+
+        if (!UserUpdateRequestDto.hasUpdates(normalizedDto))
+            throw TravelBookingException.businessError(ErrorMessages.NO_UPDATE_DATA);
+
+        checkDuplicateUser(null, normalizedDto.email(), normalizedDto.username(), normalizedDto.mobileNumber());
+
+        userUpdateMapper.updateUserFromDto(userEntity, normalizedDto);
         UserEntity updatedUser = userRepository.save(userEntity);
 
         return userUpdateMapper.toUserUpdateResponseDto(updatedUser);
     }
 
+    @RequiresAuth
+    public UserProfileResponseDto getUserProfile(@Uid String uid) {
+        UserEntity userEntity = AuthValidationAspect.currentUser.get();
+        return userProfileMapper.toUserProfileDto(userEntity);
+    }
+
     private void checkDuplicateUser(final String uid, final String email, final String username, final String mobileNumber) {
         Map<String, Supplier<Optional<UserEntity>>> map = new LinkedHashMap<>();
 
-        map.put("UID already registered", () -> userRepository.findByUid(uid));
-        map.put("Email already registered", () -> userRepository.findByEmail(email));
-        map.put("Username already exists", () -> userRepository.findByUsername(username));
-        map.put("Mobile number already registered", () -> userRepository.findByMobileNumber(mobileNumber));
+        map.put(ErrorMessages.UID_EXISTS, () -> userRepository.findByUid(uid));
+        map.put(ErrorMessages.EMAIL_EXISTS, () -> userRepository.findByEmail(email));
+        map.put(ErrorMessages.USERNAME_EXISTS, () -> userRepository.findByUsername(username));
+        map.put(ErrorMessages.MOBILE_EXISTS, () -> userRepository.findByMobileNumber(mobileNumber));
 
         map.forEach((message, user) -> {
             if (user.get().isPresent()) throw TravelBookingException.conflict(message);

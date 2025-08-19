@@ -3,31 +3,33 @@ package com.finalproject.travelbooking.user.domain.dto.request;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+
+import static com.finalproject.travelbooking.util.validation.constants.ErrorMessages.*;
+import static com.finalproject.travelbooking.util.validation.constants.ValidationPatterns.*;
 
 public record UserRegistrationRequestDto(
-        @NotBlank(message = "UID is required")
-        @Pattern(regexp = "^\\d{5,15}$", message = "UID must be a numeric string between 5 and 15 digits")
+        @NotBlank(message = UID_REQUIRED)
+        @Pattern(regexp = UID_PATTERN, message = UID_INVALID)
         String uid,
 
-        @NotBlank(message = "Email is required")
-        @Email(message = "Invalid email format")
+        @NotBlank(message = EMAIL_REQUIRED)
+        @Email(message = EMAIL_INVALID)
         String email,
 
-        @NotBlank(message = "First name is required")
-        @Size(min = 2, max = 50, message = "First name must be between 2 and 50 characters")
+        @NotBlank(message = FIRST_NAME_REQUIRED)
+        @Pattern(regexp = NAME_PATTERN, message = NAME_SIZE_INVALID)
         String firstName,
 
-        @NotBlank(message = "Last name is required")
-        @Size(min = 2, max = 50, message = "Last name must be between 2 and 50 characters")
+        @NotBlank(message = LAST_NAME_REQUIRED)
+        @Pattern(regexp = NAME_PATTERN, message = NAME_SIZE_INVALID)
         String lastName,
 
-        @NotBlank(message = "Username is required")
-        @Size(min = 4, max = 20, message = "Username must be between 4 and 20 characters")
+        @NotBlank(message = USERNAME_REQUIRED)
+        @Pattern(regexp = USERNAME_PATTERN, message = USERNAME_INVALID)
         String username,
 
-        @NotBlank(message = "Mobile number is required")
-        @Pattern(regexp = "^\\+?[\\d\\s-]{10,20}$", message = "Invalid mobile number format. Can include +, digits, spaces, and dashes")
+        @NotBlank(message = MOBILE_REQUIRED)
+        @Pattern(regexp = MOBILE_PATTERN, message = MOBILE_INVALID)
         String mobileNumber
 ) {
 }

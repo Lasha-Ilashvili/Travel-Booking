@@ -25,6 +25,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import static com.finalproject.travelbooking.util.validation.constants.ErrorMessages.INVALID_TRAVEL_SERVICE_TYPE;
+import static com.finalproject.travelbooking.util.validation.constants.ErrorMessages.RESOURCE_NOT_FOUND;
+
 @RestController
 @RequestMapping("/service")
 @RequiredArgsConstructor
@@ -37,14 +40,10 @@ public class TravelServiceController {
             summary = "Get list of travel services",
             description = "Returns a list of services that can be of type Flight, Hotel, or Tour"
     )
-    @ApiResponse(
-            responseCode = "200",
-            content = @Content(array = @ArraySchema(
-                    schema = @Schema(oneOf = {FlightResponseDto.class, HotelResponseDto.class, TourResponseDto.class},
-                            discriminatorProperty = "type"
-                    )
-            ))
-    )
+    @ApiResponse(responseCode = "200", content = @Content(array = @ArraySchema(
+            schema = @Schema(oneOf = {FlightResponseDto.class, HotelResponseDto.class, TourResponseDto.class}, discriminatorProperty = "type")
+    )))
+    @ApiResponse(responseCode = "400", description = INVALID_TRAVEL_SERVICE_TYPE, content = @Content)
 
     @GetMapping("list")
     @ResponseStatus(HttpStatus.OK)
@@ -59,14 +58,10 @@ public class TravelServiceController {
             summary = "Get travel service details",
             description = "Returns detailed information about a specific service (Flight, Hotel, or Tour)"
     )
-    @ApiResponse(
-            responseCode = "200",
-            content = @Content(
-                    schema = @Schema(oneOf = {FlightDetailsResponseDto.class, HotelDetailsResponseDto.class, TourDetailsResponseDto.class},
-                            discriminatorProperty = "type"
-                    )
-            )
-    )
+    @ApiResponse(responseCode = "200", content = @Content(
+            schema = @Schema(oneOf = {FlightDetailsResponseDto.class, HotelDetailsResponseDto.class, TourDetailsResponseDto.class}, discriminatorProperty = "type")
+    ))
+    @ApiResponse(responseCode = "404", description = RESOURCE_NOT_FOUND, content = @Content)
 
     @GetMapping("details/{id}")
     @ResponseStatus(HttpStatus.OK)

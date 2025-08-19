@@ -1,9 +1,11 @@
-package com.finalproject.travelbooking.util.aspect;
+package com.finalproject.travelbooking.util.validation.aspect;
 
 import com.finalproject.travelbooking.user.data.entity.UserEntity;
 import com.finalproject.travelbooking.user.data.repository.UserRepository;
-import com.finalproject.travelbooking.util.annotation.Uid;
+import com.finalproject.travelbooking.util.validation.annotation.RequiresAuth;
+import com.finalproject.travelbooking.util.validation.annotation.Uid;
 import com.finalproject.travelbooking.util.exception.TravelBookingException;
+import com.finalproject.travelbooking.util.validation.constants.ErrorMessages;
 import lombok.RequiredArgsConstructor;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -15,6 +17,8 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Parameter;
 import java.util.stream.IntStream;
 
+import static com.finalproject.travelbooking.util.validation.constants.ErrorMessages.MISSING_UID_PARAMETER;
+
 @Aspect
 @Component
 @RequiredArgsConstructor
@@ -24,7 +28,7 @@ public class AuthValidationAspect {
 
     public static final ThreadLocal<UserEntity> currentUser = new ThreadLocal<>();
 
-    @Around("@annotation(com.finalproject.travelbooking.util.annotation.RequiresAuth)")
+    @Around("@annotation(com.finalproject.travelbooking.util.validation.annotation.RequiresAuth)")
     public Object validateUser(ProceedingJoinPoint joinPoint) throws Throwable {
         try {
             MethodSignature signature = (MethodSignature) joinPoint.getSignature();
@@ -33,7 +37,7 @@ public class AuthValidationAspect {
             String uid = findUidParamValue(method, joinPoint.getArgs());
 
             userRepository.findByUid(uid).ifPresentOrElse(currentUser::set, () -> {
-                throw TravelBookingException.unauthorized("Access denied");
+                throw TravelBookingException.unauthorized(ErrorMessages.ACCESS_DENIED);
             });
 
             return joinPoint.proceed();
@@ -49,7 +53,7 @@ public class AuthValidationAspect {
                 .mapToObj(i -> (String) args[i])
                 .findFirst()
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Method annotated with @RequiresAuth must have a parameter annotated with @Uid")
+                        new IllegalArgumentException(String.format(MISSING_UID_PARAMETER, RequiresAuth.class.getSimpleName(), Uid.class.getSimpleName()))
                 );
     }
 }
