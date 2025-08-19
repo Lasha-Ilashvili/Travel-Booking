@@ -1,5 +1,6 @@
 package com.finalproject.travelbooking.booking.domain.controller;
 
+import com.finalproject.travelbooking.util.validation.annotation.booking.ValidBookingStatus;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -50,7 +51,7 @@ public class BookingController {
             description = "Retrieves all bookings for a user with optional status filtering"
     )
     @ApiResponse(responseCode = "200", description = "Bookings successfully retrieved")
-    @ApiResponse(responseCode = "400", description = INVALID_REQUEST, content = @Content)
+    @ApiResponse(responseCode = "400", description = INVALID_BOOKING_STATUS, content = @Content)
     @ApiResponse(responseCode = "401", description = ACCESS_DENIED, content = @Content)
 
     @GetMapping
@@ -60,7 +61,7 @@ public class BookingController {
             @RequestParam @Pattern(regexp = UID_PATTERN, message = UID_INVALID) String userId,
 
             @Parameter(description = "Filter bookings by status (active, cancelled, completed)", schema = @Schema(allowableValues = {"active", "cancelled", "completed"}))
-            @RequestParam(required = false) String status
+            @RequestParam(required = false) @ValidBookingStatus String status
     ) {
         // Implementation will be added later
     }
