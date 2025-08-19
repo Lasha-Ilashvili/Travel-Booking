@@ -3,6 +3,7 @@ package com.finalproject.travelbooking.user.data.entity;
 import com.finalproject.travelbooking.booking.data.entity.BookingEntity;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.NaturalId;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,17 +21,21 @@ public class UserEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NaturalId
+    @Column(unique = true, nullable = false, updatable = false)
+    private String uid;
+
     @Column(name = "first_name", nullable = false)
     private String firstName;
 
     @Column(name = "last_name", nullable = false)
     private String lastName;
 
-    @Column(name = "username", unique = true, nullable = false)
+    @Column(unique = true, nullable = false)
     private String username;
 
-    @Column(name = "uid", unique = true, nullable = false)
-    private String uid;
+    @Column(unique = true, nullable = false)
+    private String email;
 
     @Column(name = "mobile_number", unique = true, nullable = false)
     private String mobileNumber;
