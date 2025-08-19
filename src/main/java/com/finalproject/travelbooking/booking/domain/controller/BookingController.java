@@ -1,5 +1,6 @@
 package com.finalproject.travelbooking.booking.domain.controller;
 
+import com.finalproject.travelbooking.booking.data.service.BookingService;
 import com.finalproject.travelbooking.util.validation.annotation.booking.ValidBookingStatus;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -23,7 +24,7 @@ import static com.finalproject.travelbooking.util.validation.constants.Validatio
 @Tag(name = "Booking Management")
 public class BookingController {
 
-//    private final BookingService bookingService;
+    private final BookingService bookingService;
 
     @Operation(
             summary = "Create a new booking",
@@ -34,16 +35,19 @@ public class BookingController {
     @ApiResponse(responseCode = "401", description = ACCESS_DENIED, content = @Content)
     @ApiResponse(responseCode = "404", description = RESOURCE_NOT_FOUND, content = @Content)
 
-    @PostMapping("{userId}/{serviceId}")
+    @PostMapping("{user-id}/{service-id}")
     @ResponseStatus(HttpStatus.CREATED)
     public void createBooking(
             @Parameter(description = "User ID", required = true)
-            @PathVariable @Pattern(regexp = UID_PATTERN, message = UID_INVALID) String userId,
+            @PathVariable(name = "user-id") @Pattern(regexp = UID_PATTERN, message = UID_INVALID) final String userId,
 
             @Parameter(description = "Service ID", required = true, example = "1")
-            @PathVariable @Positive Long serviceId
+            @PathVariable(name = "service-id") @Positive final Long serviceId,
+
+            @Parameter(description = "Slot detail (e.g., flight seat number, hotel room number). Required for flights and hotels, optional for tours.", example = "A12")
+            @RequestParam(name = "slot-detail", required = false) final String slotDetail
     ) {
-        // Implementation will be added later
+        bookingService.createBooking(userId, serviceId, slotDetail);
     }
 
     @Operation(
@@ -54,14 +58,14 @@ public class BookingController {
     @ApiResponse(responseCode = "400", description = INVALID_BOOKING_STATUS, content = @Content)
     @ApiResponse(responseCode = "401", description = ACCESS_DENIED, content = @Content)
 
-    @GetMapping("{userId}")
+    @GetMapping("{user-id}")
     @ResponseStatus(HttpStatus.OK)
     public void getUserBookings(
             @Parameter(description = "User ID", required = true)
-            @PathVariable @Pattern(regexp = UID_PATTERN, message = UID_INVALID) String userId,
+            @PathVariable(name = "user-id") @Pattern(regexp = UID_PATTERN, message = UID_INVALID) final String userId,
 
             @Parameter(description = "Filter bookings by status (active, cancelled, completed)", schema = @Schema(allowableValues = {"active", "cancelled", "completed"}))
-            @RequestParam(required = false) @ValidBookingStatus String status
+            @RequestParam(required = false) @ValidBookingStatus final String status
     ) {
         // Implementation will be added later
     }
@@ -75,14 +79,14 @@ public class BookingController {
     @ApiResponse(responseCode = "401", description = ACCESS_DENIED, content = @Content)
     @ApiResponse(responseCode = "404", description = RESOURCE_NOT_FOUND, content = @Content)
 
-    @PatchMapping("{userId}/cancel/{bookingId}")
+    @PatchMapping("{user-id}/cancel/{booking-id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void cancelBooking(
             @Parameter(description = "User ID", required = true)
-            @PathVariable @Pattern(regexp = UID_PATTERN, message = UID_INVALID) String userId,
+            @PathVariable(name = "user-id") @Pattern(regexp = UID_PATTERN, message = UID_INVALID) final String userId,
 
             @Parameter(description = "Booking ID", example = "1", required = true)
-            @PathVariable @Positive Long bookingId
+            @PathVariable(name = "booking-id") @Positive final Long bookingId
     ) {
         // Implementation will be added later
     }

@@ -1,0 +1,81 @@
+package com.finalproject.travelbooking.booking.data.service;
+
+import com.finalproject.travelbooking.booking.data.entity.BookingEntity;
+import com.finalproject.travelbooking.booking.data.entity.BookingEntity.BookingEntityBuilder;
+import com.finalproject.travelbooking.booking.data.repository.BookingRepository;
+import com.finalproject.travelbooking.travelservice.data.entity.base.TravelServiceEntity;
+import com.finalproject.travelbooking.travelservice.data.repository.TravelServiceRepository;
+import com.finalproject.travelbooking.util.component.CurrentUserContext;
+import com.finalproject.travelbooking.util.exception.TravelBookingException;
+import com.finalproject.travelbooking.util.validation.annotation.user.RequiresAuth;
+import com.finalproject.travelbooking.util.validation.annotation.user.Uid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+
+import static com.finalproject.travelbooking.travelservice.data.entity.base.TravelServiceEntity.Status.*;
+import static com.finalproject.travelbooking.util.validation.constants.ErrorMessages.*;
+import static java.lang.String.format;
+
+@Service
+@RequiredArgsConstructor
+public class BookingService {
+
+    private final BookingRepository bookingRepository;
+    private final CurrentUserContext currentUserContext;
+
+    private final TravelServiceRepository travelServiceRepository;
+
+    @RequiresAuth
+    @Transactional
+    public void createBooking(@Uid final String ignoredUserId, final Long serviceId, final String slotDetail) {
+        TravelServiceEntity travelService = validateAndGetTravelService(serviceId);
+
+        final BookingEntityBuilder bookingBuilder = BookingEntity.builder();
+
+        setSlotDetail(slotDetail, bookingBuilder, travelService);
+
+        updateBookedTravelService(travelService, slotDetail);
+
+        bookingRepository.save(bookingBuilder
+                .user(currentUserContext.getUser())
+                .travelService(travelService)
+                .bookingTime(LocalDateTime.now())
+                .build()
+        );
+    }
+
+    private TravelServiceEntity validateAndGetTravelService(final Long serviceId) {
+        TravelServiceEntity travelService = travelServiceRepository.findById(serviceId)
+                .orElseThrow(() -> TravelBookingException.notFound(format(SERVICE_NOT_FOUND, serviceId)));
+
+        if (travelService.getStatus() != AVAILABLE)
+            throw TravelBookingException.businessError(format(NO_AVAILABLE_TRAVEL_SERVICES, travelService.getTitle()));
+
+        return travelService;
+    }
+
+    private void setSlotDetail(final String slotDetail, final BookingEntityBuilder bookingBuilder, final TravelServiceEntity travelService) {
+        if (travelService.getType() == TravelServiceEntity.Type.TOUR) {
+            bookingBuilder.slotDetail(null);
+            return;
+        }
+
+        if (slotDetail == null || slotDetail.isBlank())
+            throw TravelBookingException.validationError(SLOT_DETAIL_REQUIRED);
+
+        if (!travelService.getSlotDetails().contains(slotDetail))
+            throw TravelBookingException.notFound(format(SLOT_DETAIL_NOT_FOUND, slotDetail, travelService.getTitle()));
+
+        bookingBuilder.slotDetail(slotDetail);
+    }
+
+    private void updateBookedTravelService(final TravelServiceEntity travelService, final String slotDetail) {
+        travelService.getSlotDetails().remove(slotDetail);
+        travelService.setRemainingSlots(travelService.getRemainingSlots() - 1);
+
+        if (travelService.getRemainingSlots() == 0) travelService.setStatus(SOLD_OUT);
+    }
+}

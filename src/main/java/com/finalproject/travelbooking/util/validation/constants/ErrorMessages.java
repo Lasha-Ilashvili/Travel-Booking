@@ -25,6 +25,8 @@ public final class ErrorMessages {
     public static final String MOBILE_REQUIRED = "Mobile number is required";
     public static final String MOBILE_INVALID = "Invalid mobile number format. Can include +, digits, spaces, and dashes";
 
+    public static final String SLOT_DETAIL_REQUIRED = "Slot detail is required for this travel service type";
+
     public static final String DUPLICATE_DATA_DETECTED = "Duplicate data detected";
     public static final String UID_EXISTS = "UID already registered";
     public static final String EMAIL_EXISTS = "Email already registered";
@@ -38,11 +40,13 @@ public final class ErrorMessages {
     public static final String MALFORMED_JSON_REQUEST = "Malformed JSON request";
     public static final String REQUIRED_PARAMETER_MISSING = "Required parameter '%s' is missing";
     public static final String INVALID_PARAMETER_VALUE = "Invalid value '%s' for parameter '%s'. Expected type: %s";
+    public static final String NO_AVAILABLE_TRAVEL_SERVICES = "'%s' service is no longer available";
 
     public static final String RESOURCE_NOT_FOUND = "Requested resource not found";
     public static final String RESOURCE_NOT_FOUND_ARG = "Requested resource not found %s";
     public static final String ENDPOINT_NOT_FOUND = "Endpoint not found: %s %s";
     public static final String SERVICE_NOT_FOUND = "Travel service not found with ID: %s";
+    public static final String SLOT_DETAIL_NOT_FOUND = "No '%s' slot found for travel service '%s'";
     public static final String BOOKING_NOT_FOUND = "Booking not found with ID: %s";
 
     public static final String INVALID_TRAVEL_SERVICE_TYPE = "Invalid travel service type";

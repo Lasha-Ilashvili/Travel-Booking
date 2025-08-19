@@ -34,8 +34,10 @@ public class BookingEntity {
     @Column(name = "booking_time", nullable = false)
     private LocalDateTime bookingTime;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private Status status;
+    @Builder.Default
+    private Status status = Status.PENDING;
 
-    public enum Status {ACTIVE, CANCELLED, COMPLETED}
+    public enum Status {PENDING, CANCELLED, COMPLETED}
 }
