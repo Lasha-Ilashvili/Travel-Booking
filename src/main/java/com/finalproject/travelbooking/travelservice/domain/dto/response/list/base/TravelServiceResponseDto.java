@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 
 @Data
 @SuperBuilder
-public abstract class TravelServiceDto {
+public abstract class TravelServiceResponseDto {
     private Long id;
     private String type;
     private String title;

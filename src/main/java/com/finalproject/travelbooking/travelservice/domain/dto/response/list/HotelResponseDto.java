@@ -1,6 +1,6 @@
-package com.finalproject.travelbooking.travelservice.domain.dto.response.details;
+package com.finalproject.travelbooking.travelservice.domain.dto.response.list;
 
-import com.finalproject.travelbooking.travelservice.domain.dto.response.details.base.TravelServiceDetailsDto;
+import com.finalproject.travelbooking.travelservice.domain.dto.response.list.base.TravelServiceResponseDto;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -12,6 +12,6 @@ import lombok.experimental.SuperBuilder;
 @Setter
 @ToString(callSuper = true)
 @SuperBuilder
-public class HotelDetailsDto extends TravelServiceDetailsDto {
+public class HotelResponseDto extends TravelServiceResponseDto {
     private Integer stars;
 }

@@ -1,6 +1,6 @@
 package com.finalproject.travelbooking.travelservice.domain.dto.response.details;
 
-import com.finalproject.travelbooking.travelservice.domain.dto.response.details.base.TravelServiceDetailsDto;
+import com.finalproject.travelbooking.travelservice.domain.dto.response.details.base.TravelServiceDetailsResponseDto;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -14,7 +14,7 @@ import java.time.LocalTime;
 @Setter
 @ToString(callSuper = true)
 @SuperBuilder
-public class FlightDetailsDto extends TravelServiceDetailsDto {
+public class FlightDetailsResponseDto extends TravelServiceDetailsResponseDto {
     private String airline;
     private String departureAirport;
     private String arrivalAirport;

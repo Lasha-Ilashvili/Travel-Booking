@@ -1,11 +1,11 @@
 package com.finalproject.travelbooking.travelservice.data.service;
 
 import com.finalproject.travelbooking.travelservice.data.entity.base.TravelServiceEntity;
-import com.finalproject.travelbooking.travelservice.data.mapper.response.TravelServiceDetailsMapper;
-import com.finalproject.travelbooking.travelservice.data.mapper.response.TravelServiceMapper;
+import com.finalproject.travelbooking.travelservice.data.mapper.TravelServiceDetailsMapper;
+import com.finalproject.travelbooking.travelservice.data.mapper.TravelServiceMapper;
 import com.finalproject.travelbooking.travelservice.data.repository.TravelServiceRepository;
-import com.finalproject.travelbooking.travelservice.domain.dto.response.details.base.TravelServiceDetailsDto;
-import com.finalproject.travelbooking.travelservice.domain.dto.response.list.base.TravelServiceDto;
+import com.finalproject.travelbooking.travelservice.domain.dto.response.details.base.TravelServiceDetailsResponseDto;
+import com.finalproject.travelbooking.travelservice.domain.dto.response.list.base.TravelServiceResponseDto;
 import com.finalproject.travelbooking.util.exception.TravelBookingException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.lang.Nullable;
@@ -26,7 +26,7 @@ public class TravelService {
     private final TravelServiceMapper travelServiceMapper;
     private final TravelServiceDetailsMapper travelServiceDetailsMapper;
 
-    public List<TravelServiceDto> getServices(@Nullable final String type) {
+    public List<TravelServiceResponseDto> getServices(@Nullable final String type) {
         if (type == null || type.isBlank()) {
             return travelServiceRepository.findByStatus(ACTIVE).stream()
                     .map(travelServiceMapper::toDto)
@@ -43,7 +43,7 @@ public class TravelService {
         return response.stream().map(travelServiceMapper::toDto).toList();
     }
 
-    public TravelServiceDetailsDto getServiceDetails(Long id) {
+    public TravelServiceDetailsResponseDto getServiceDetails(Long id) {
         return travelServiceRepository.findByIdAndStatus(id, ACTIVE)
                 .map(travelServiceDetailsMapper::toDto)
                 .orElseThrow(() -> TravelBookingException.notFound("Travel service with ID " + id + " not found"));

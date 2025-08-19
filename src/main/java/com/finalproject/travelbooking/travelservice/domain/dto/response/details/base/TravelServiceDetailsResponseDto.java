@@ -8,7 +8,7 @@ import java.util.Set;
 
 @Data
 @SuperBuilder
-public abstract class TravelServiceDetailsDto {
+public abstract class TravelServiceDetailsResponseDto {
     private Long id;
     private String type;
     private String title;
