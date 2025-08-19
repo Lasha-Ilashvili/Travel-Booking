@@ -79,6 +79,7 @@ public class UserController {
     @ApiResponse(responseCode = "422", description = NO_UPDATE_DATA, content = @Content)
 
     @PatchMapping("{uid}")
+    @ResponseStatus(HttpStatus.OK)
     public UserUpdateResponseDto updateUser(
             @Parameter(description = "User unique identifier", required = true)
             @PathVariable @Pattern(regexp = UID_PATTERN, message = UID_INVALID) String uid,
