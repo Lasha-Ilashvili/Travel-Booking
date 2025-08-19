@@ -81,6 +81,7 @@ public class UserController {
     @ApiResponse(responseCode = "401", description = ACCESS_DENIED, content = @Content)
 
     @GetMapping("{uid}")
+    @ResponseStatus(HttpStatus.OK)
     public UserProfileResponseDto getUserProfile(
             @Parameter(description = "User unique identifier", required = true)
             @PathVariable @Valid @Pattern(regexp = UID_PATTERN, message = UID_INVALID) String uid
