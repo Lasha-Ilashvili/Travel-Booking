@@ -25,6 +25,7 @@ public final class ErrorMessages {
     public static final String MOBILE_REQUIRED = "Mobile number is required";
     public static final String MOBILE_INVALID = "Invalid mobile number format. Can include +, digits, spaces, and dashes";
 
+    public static final String DUPLICATE_DATA_DETECTED = "Duplicate data detected";
     public static final String UID_EXISTS = "UID already registered";
     public static final String EMAIL_EXISTS = "Email already registered";
     public static final String USERNAME_EXISTS = "Username already exists";

@@ -37,7 +37,7 @@ public class UserController {
             schema = @Schema(implementation = UserRegistrationResponseDto.class)
     ))
     @ApiResponse(responseCode = "400", description = INVALID_REQUEST, content = @Content)
-    @ApiResponse(responseCode = "409", description = "Duplicate user data detected: UID, email, username, or mobile number already exists", content = @Content)
+    @ApiResponse(responseCode = "409", description = DUPLICATE_DATA_DETECTED, content = @Content)
 
     @PostMapping("register")
     @ResponseStatus(HttpStatus.CREATED)
@@ -75,7 +75,7 @@ public class UserController {
     ))
     @ApiResponse(responseCode = "400", description = INVALID_REQUEST, content = @Content)
     @ApiResponse(responseCode = "401", description = ACCESS_DENIED, content = @Content)
-    @ApiResponse(responseCode = "409", description = "Duplicate data detected: email, username, or mobile number already exists", content = @Content)
+    @ApiResponse(responseCode = "409", description = DUPLICATE_DATA_DETECTED, content = @Content)
     @ApiResponse(responseCode = "422", description = NO_UPDATE_DATA, content = @Content)
 
     @PatchMapping("{uid}")
