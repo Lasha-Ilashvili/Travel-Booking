@@ -21,7 +21,7 @@ public final class ValidationPatterns {
 
     public static final String MOBILE_PATTERN = "^\\+?[\\d\\s-]{" + MOBILE_SIZE_MIN + "," + MOBILE_SIZE_MAX + "}$";
 
-    public static final String USERNAME_PATTERN = "^[a-zA-Z0-9_-]{" + USERNAME_SIZE_MIN + "," + USERNAME_SIZE_MAX + "}$";
+    public static final String USERNAME_PATTERN = "^[\\w-]{" + USERNAME_SIZE_MIN + "," + USERNAME_SIZE_MAX + "}$";
 
     public static final String NAME_PATTERN = "^[a-zA-Z\\s-]{" + NAME_SIZE_MIN + "," + NAME_SIZE_MAX + "}$";
 }

@@ -17,11 +17,11 @@ public record UserRegistrationRequestDto(
         String email,
 
         @NotBlank(message = FIRST_NAME_REQUIRED)
-        @Pattern(regexp = NAME_PATTERN, message = NAME_SIZE_INVALID)
+        @Pattern(regexp = NAME_PATTERN, message = NAME_INVALID)
         String firstName,
 
         @NotBlank(message = LAST_NAME_REQUIRED)
-        @Pattern(regexp = NAME_PATTERN, message = NAME_SIZE_INVALID)
+        @Pattern(regexp = NAME_PATTERN, message = NAME_INVALID)
         String lastName,
 
         @NotBlank(message = USERNAME_REQUIRED)

@@ -18,7 +18,6 @@ import org.springframework.web.bind.annotation.*;
 import static com.finalproject.travelbooking.util.validation.constants.ErrorMessages.*;
 import static com.finalproject.travelbooking.util.validation.constants.ValidationPatterns.UID_PATTERN;
 
-
 @RestController
 @RequestMapping("/booking")
 @RequiredArgsConstructor

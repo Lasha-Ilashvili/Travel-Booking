@@ -10,10 +10,10 @@ import static com.finalproject.travelbooking.util.validation.constants.ErrorMess
 import static com.finalproject.travelbooking.util.validation.constants.ValidationPatterns.*;
 
 public record UserUpdateRequestDto(
-        @Pattern(regexp = NAME_PATTERN, message = NAME_SIZE_INVALID)
+        @Pattern(regexp = NAME_PATTERN, message = NAME_INVALID)
         String firstName,
 
-        @Pattern(regexp = NAME_PATTERN, message = NAME_SIZE_INVALID)
+        @Pattern(regexp = NAME_PATTERN, message = NAME_INVALID)
         String lastName,
 
         @Pattern(regexp = USERNAME_PATTERN, message = USERNAME_INVALID)
