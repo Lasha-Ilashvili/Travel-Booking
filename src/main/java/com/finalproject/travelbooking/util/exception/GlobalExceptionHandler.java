@@ -1,6 +1,9 @@
 package com.finalproject.travelbooking.util.exception;
 
+import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
+import org.springframework.context.MessageSourceResolvable;
+import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.EmptyResultDataAccessException;
@@ -152,26 +155,19 @@ public class GlobalExceptionHandler {
 
     private static String extractValidationErrors(MethodArgumentNotValidException ex) {
         return ex.getBindingResult().getFieldErrors().stream()
-                .map(error -> String.format("%s: %s", error.getField(), error.getDefaultMessage()))
+                .map(DefaultMessageSourceResolvable::getDefaultMessage)
                 .collect(Collectors.joining(", "));
     }
 
     private static String extractConstraintViolations(ConstraintViolationException ex) {
         return ex.getConstraintViolations().stream()
-                .map(violation -> String.format("%s: %s",
-                        violation.getPropertyPath().toString(),
-                        violation.getMessage()))
+                .map(ConstraintViolation::getMessage)
                 .collect(Collectors.joining(", "));
     }
 
     private static String extractHandlerMethodValidationErrors(HandlerMethodValidationException ex) {
         return ex.getAllErrors().stream()
-                .map(error -> {
-                    if (error instanceof FieldError fe) {
-                        return fe.getField() + ": " + fe.getDefaultMessage();
-                    }
-                    return error.getDefaultMessage();
-                })
+                .map(MessageSourceResolvable::getDefaultMessage)
                 .collect(Collectors.joining(", "));
     }
 }

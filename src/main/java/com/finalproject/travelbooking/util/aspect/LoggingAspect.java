@@ -26,10 +26,6 @@ public class LoggingAspect {
     public void serviceLayer() {
     }
 
-    @Pointcut("execution(* com.finalproject.travelbooking..*.*Controller.*(..))")
-    public void controllerLayer() {
-    }
-
     @Pointcut("@annotation(org.springframework.web.bind.annotation.ExceptionHandler)")
     public void exceptionHandlerMethods() {
     }
@@ -40,52 +36,16 @@ public class LoggingAspect {
 
         log.info("Calling {} with {}", methodName, joinPoint.getArgs().length > 0 ? formatArgs(joinPoint) : NO_ARGS);
 
-        try {
-            Object result = joinPoint.proceed();
+        Object result = joinPoint.proceed();
 
-            switch (result) {
-                case null -> log.info("{} returned null", methodName);
-                case Collection<?> c -> log.info("{} returned collection with {} elements", methodName, c.size());
-                case Iterable<?> ignored -> log.info("{} returned iterable", methodName);
-                default -> log.info("{} returned: {}", methodName, formatValue(result));
-            }
-
-            return result;
-        } catch (Exception e) {
-            log.error("{} failed: {}", methodName, e.getClass().getSimpleName());
-            throw e;
+        switch (result) {
+            case null -> log.info("{} returned null", methodName);
+            case Collection<?> c -> log.info("{} returned collection with {} elements", methodName, c.size());
+            case Iterable<?> ignored -> log.info("{} returned iterable", methodName);
+            default -> log.info("{} returned: {}", methodName, formatValue(result));
         }
-    }
 
-    @Around("controllerLayer()")
-    public Object logAroundController(ProceedingJoinPoint joinPoint) throws Throwable {
-        String methodName = extractShortMethodName(joinPoint);
-
-        log.info("Controller {} called with {}", methodName, joinPoint.getArgs().length > 0 ? formatArgs(joinPoint) : NO_ARGS);
-
-        try {
-            Object result = joinPoint.proceed();
-            log.info("{} completed successfully", methodName);
-            return result;
-        } catch (Exception e) {
-            log.error("{} failed: {}", methodName, e.getClass().getSimpleName());
-            throw e;
-        }
-    }
-
-    @AfterThrowing(pointcut = "serviceLayer() || controllerLayer()", throwing = "exception")
-    public void logServiceException(JoinPoint joinPoint, Exception exception) {
-        String methodName = extractShortMethodName(joinPoint);
-
-        if (exception instanceof TravelBookingException travelEx) {
-            if (travelEx.getHttpStatus().is4xxClientError()) {
-                log.error("{} - Client error: {}", methodName, travelEx.getMessage());
-            } else {
-                log.error("{} - Server error: {}", methodName, travelEx.getMessage(), travelEx);
-            }
-        } else {
-            log.error("{} threw {}: {}", methodName, exception.getClass().getSimpleName(), exception.getMessage(), exception);
-        }
+        return result;
     }
 
     @Around(value = "exceptionHandlerMethods() && args(ex, ..)", argNames = "joinPoint,ex")
@@ -132,29 +92,11 @@ public class LoggingAspect {
     }
 
     private static String formatValue(Object value) {
-        switch (value) {
-            case null -> {
-                return "null";
-            }
-            case String str -> {
-                return str.length() > 50 ? "\"" + str.substring(0, 47) + "...\"" : "\"" + str + "\"";
-            }
-            case Collection<?> c -> {
-                return "Collection[" + c.size() + "]";
-            }
-            case Iterable<?> ignored -> {
-                return "Iterable[...]";
-            }
-            default -> { // do nothing
-            }
-        }
+        if (value == null) return "null";
 
         if (value.getClass().isArray()) return "Array[...]";
 
         String resultStr = value.toString();
-        if (resultStr.length() > 100) {
-            resultStr = resultStr.substring(0, 97) + "...";
-        }
 
         return value.getClass().getSimpleName() + "[" + resultStr + "]";
     }
