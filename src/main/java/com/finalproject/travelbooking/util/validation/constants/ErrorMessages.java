@@ -46,7 +46,7 @@ public final class ErrorMessages {
     public static final String BOOKING_NOT_FOUND = "Booking not found with ID: %s";
 
     public static final String INVALID_TRAVEL_SERVICE_TYPE = "Invalid travel service type";
-    public static final String INVALID_BOOKING_STATUS = "Invalid booking status: %s";
+    public static final String INVALID_BOOKING_STATUS = "Invalid booking status";
 
     public static final String METHOD_NOT_SUPPORTED = "HTTP method '%s' is not supported for this endpoint";
     public static final String UNSUPPORTED_MEDIA_TYPE = "Unsupported media type";

@@ -34,14 +34,14 @@ public class BookingController {
     @ApiResponse(responseCode = "401", description = ACCESS_DENIED, content = @Content)
     @ApiResponse(responseCode = "404", description = RESOURCE_NOT_FOUND, content = @Content)
 
-    @PostMapping
+    @PostMapping("{userId}/{serviceId}")
     @ResponseStatus(HttpStatus.CREATED)
     public void createBooking(
             @Parameter(description = "User ID", required = true)
-            @RequestParam @Pattern(regexp = UID_PATTERN, message = UID_INVALID) String userId,
+            @PathVariable @Pattern(regexp = UID_PATTERN, message = UID_INVALID) String userId,
 
             @Parameter(description = "Service ID", required = true, example = "1")
-            @RequestParam @Positive Long serviceId
+            @PathVariable @Positive Long serviceId
     ) {
         // Implementation will be added later
     }
@@ -54,11 +54,11 @@ public class BookingController {
     @ApiResponse(responseCode = "400", description = INVALID_BOOKING_STATUS, content = @Content)
     @ApiResponse(responseCode = "401", description = ACCESS_DENIED, content = @Content)
 
-    @GetMapping
+    @GetMapping("{userId}")
     @ResponseStatus(HttpStatus.OK)
     public void getUserBookings(
             @Parameter(description = "User ID", required = true)
-            @RequestParam @Pattern(regexp = UID_PATTERN, message = UID_INVALID) String userId,
+            @PathVariable @Pattern(regexp = UID_PATTERN, message = UID_INVALID) String userId,
 
             @Parameter(description = "Filter bookings by status (active, cancelled, completed)", schema = @Schema(allowableValues = {"active", "cancelled", "completed"}))
             @RequestParam(required = false) @ValidBookingStatus String status
@@ -75,14 +75,14 @@ public class BookingController {
     @ApiResponse(responseCode = "401", description = ACCESS_DENIED, content = @Content)
     @ApiResponse(responseCode = "404", description = RESOURCE_NOT_FOUND, content = @Content)
 
-    @PatchMapping("cancel")
+    @PatchMapping("{userId}/cancel/{bookingId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void cancelBooking(
             @Parameter(description = "User ID", required = true)
-            @RequestParam @Pattern(regexp = UID_PATTERN, message = UID_INVALID) String userId,
+            @PathVariable @Pattern(regexp = UID_PATTERN, message = UID_INVALID) String userId,
 
             @Parameter(description = "Booking ID", example = "1", required = true)
-            @RequestParam @Positive Long bookingId
+            @PathVariable @Positive Long bookingId
     ) {
         // Implementation will be added later
     }
