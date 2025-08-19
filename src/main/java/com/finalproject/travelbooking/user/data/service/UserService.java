@@ -60,7 +60,7 @@ public class UserService {
     }
 
     @RequiresAuth
-    public UserProfileResponseDto getUserProfile(@Uid String uid) {
+    public UserProfileResponseDto getUserProfile(@Uid String ignoredUid) {
         UserEntity userEntity = AuthValidationAspect.currentUser.get();
         return userProfileMapper.toUserProfileDto(userEntity);
     }
