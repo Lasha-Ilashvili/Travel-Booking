@@ -25,7 +25,6 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.net.ConnectException;
 import java.net.SocketTimeoutException;
-import java.nio.file.AccessDeniedException;
 import java.sql.SQLException;
 import java.util.AbstractMap.SimpleEntry;
 import java.util.Map.Entry;
@@ -127,11 +126,6 @@ public class GlobalExceptionHandler {
         };
 
         return createErrorResponse(HttpStatus.SERVICE_UNAVAILABLE, message);
-    }
-
-    @ExceptionHandler({AccessDeniedException.class, SecurityException.class})
-    public ResponseEntity<Entry<String, String>> handleForbidden() {
-        return createErrorResponse(HttpStatus.FORBIDDEN, "Access denied");
     }
 
     @ExceptionHandler({DataAccessException.class, SQLException.class, NullPointerException.class, RuntimeException.class})
