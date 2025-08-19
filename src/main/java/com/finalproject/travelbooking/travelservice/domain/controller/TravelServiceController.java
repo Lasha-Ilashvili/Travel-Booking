@@ -9,6 +9,7 @@ import com.finalproject.travelbooking.travelservice.domain.dto.response.list.Fli
 import com.finalproject.travelbooking.travelservice.domain.dto.response.list.HotelResponseDto;
 import com.finalproject.travelbooking.travelservice.domain.dto.response.list.TourResponseDto;
 import com.finalproject.travelbooking.travelservice.domain.dto.response.list.base.TravelServiceResponseDto;
+import com.finalproject.travelbooking.util.validation.annotation.ValidTravelServiceType;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
@@ -16,7 +17,6 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -47,7 +47,7 @@ public class TravelServiceController {
     @ResponseStatus(HttpStatus.OK)
     public List<TravelServiceResponseDto> getServices(
             @Parameter(schema = @Schema(allowableValues = {"flight", "hotel", "tour"}))
-            @RequestParam(required = false) String type
+            @RequestParam(required = false) @ValidTravelServiceType String type
     ) {
         return travelService.getServices(type);
     }
@@ -65,7 +65,7 @@ public class TravelServiceController {
     @ResponseStatus(HttpStatus.OK)
     public TravelServiceDetailsResponseDto getServiceDetails(
             @Parameter(example = "1")
-            @PathVariable @Valid @Positive Long id
+            @PathVariable @Positive Long id
     ) {
         return travelService.getServiceDetails(id);
     }
