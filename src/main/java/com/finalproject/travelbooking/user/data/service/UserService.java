@@ -42,6 +42,12 @@ public class UserService {
     }
 
     @RequiresAuth
+    public UserProfileResponseDto getUserProfile(@Uid String ignoredUid) {
+        UserEntity userEntity = AuthValidationAspect.currentUser.get();
+        return userProfileMapper.toUserProfileDto(userEntity);
+    }
+
+    @RequiresAuth
     @Transactional
     public UserUpdateResponseDto updateUser(@Uid String ignoredUid, final UserUpdateRequestDto updateDto) {
         UserEntity userEntity = AuthValidationAspect.currentUser.get();
@@ -60,9 +66,10 @@ public class UserService {
     }
 
     @RequiresAuth
-    public UserProfileResponseDto getUserProfile(@Uid String ignoredUid) {
+    @Transactional
+    public void deleteUser(@Uid String ignoredUid) {
         UserEntity userEntity = AuthValidationAspect.currentUser.get();
-        return userProfileMapper.toUserProfileDto(userEntity);
+        userRepository.delete(userEntity);
     }
 
     private void checkDuplicateUser(final String uid, final String email, final String username, final String mobileNumber) {

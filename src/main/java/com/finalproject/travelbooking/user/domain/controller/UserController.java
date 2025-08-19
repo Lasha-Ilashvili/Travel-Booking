@@ -49,6 +49,24 @@ public class UserController {
     }
 
     @Operation(
+            summary = "Get user profile",
+            description = "Retrieves a user's profile information by their unique identifier"
+    )
+    @ApiResponse(responseCode = "200", description = "User profile successfully retrieved", content = @Content(
+            schema = @Schema(implementation = UserProfileResponseDto.class)
+    ))
+    @ApiResponse(responseCode = "401", description = ACCESS_DENIED, content = @Content)
+
+    @GetMapping("{uid}")
+    @ResponseStatus(HttpStatus.OK)
+    public UserProfileResponseDto getUserProfile(
+            @Parameter(description = "User unique identifier", required = true)
+            @PathVariable @Valid @Pattern(regexp = UID_PATTERN, message = UID_INVALID) String uid
+    ) {
+        return userService.getUserProfile(uid);
+    }
+
+    @Operation(
             summary = "Update user profile",
             description = "Updates an existing user's profile information"
     )
@@ -72,20 +90,18 @@ public class UserController {
     }
 
     @Operation(
-            summary = "Get user profile",
-            description = "Retrieves a user's profile information by their unique identifier"
+            summary = "Delete user account",
+            description = "Permanently deletes a user account by their unique identifier"
     )
-    @ApiResponse(responseCode = "200", description = "User profile successfully retrieved", content = @Content(
-            schema = @Schema(implementation = UserProfileResponseDto.class)
-    ))
+    @ApiResponse(responseCode = "204", description = "User successfully deleted", content = @Content)
     @ApiResponse(responseCode = "401", description = ACCESS_DENIED, content = @Content)
 
-    @GetMapping("{uid}")
-    @ResponseStatus(HttpStatus.OK)
-    public UserProfileResponseDto getUserProfile(
+    @DeleteMapping("{uid}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteUser(
             @Parameter(description = "User unique identifier", required = true)
             @PathVariable @Valid @Pattern(regexp = UID_PATTERN, message = UID_INVALID) String uid
     ) {
-        return userService.getUserProfile(uid);
+        userService.deleteUser(uid);
     }
 }
