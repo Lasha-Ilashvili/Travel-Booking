@@ -61,7 +61,7 @@ public class UserController {
     @ResponseStatus(HttpStatus.OK)
     public UserProfileResponseDto getUserProfile(
             @Parameter(description = "User unique identifier", required = true)
-            @PathVariable @Valid @Pattern(regexp = UID_PATTERN, message = UID_INVALID) String uid
+            @PathVariable @Pattern(regexp = UID_PATTERN, message = UID_INVALID) String uid
     ) {
         return userService.getUserProfile(uid);
     }
@@ -81,7 +81,7 @@ public class UserController {
     @PatchMapping("{uid}")
     public UserUpdateResponseDto updateUser(
             @Parameter(description = "User unique identifier", required = true)
-            @PathVariable @Valid @Pattern(regexp = UID_PATTERN, message = UID_INVALID) String uid,
+            @PathVariable @Pattern(regexp = UID_PATTERN, message = UID_INVALID) String uid,
 
             @Parameter(description = "User update details", required = true)
             @RequestBody @Valid UserUpdateRequestDto updateDto
@@ -100,7 +100,7 @@ public class UserController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteUser(
             @Parameter(description = "User unique identifier", required = true)
-            @PathVariable @Valid @Pattern(regexp = UID_PATTERN, message = UID_INVALID) String uid
+            @PathVariable @Pattern(regexp = UID_PATTERN, message = UID_INVALID) String uid
     ) {
         userService.deleteUser(uid);
     }
