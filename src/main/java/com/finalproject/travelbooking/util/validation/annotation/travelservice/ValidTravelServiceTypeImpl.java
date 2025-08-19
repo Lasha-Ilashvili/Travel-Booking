@@ -1,4 +1,4 @@
-package com.finalproject.travelbooking.util.validation.annotation;
+package com.finalproject.travelbooking.util.validation.annotation.travelservice;
 
 import com.finalproject.travelbooking.travelservice.data.entity.base.TravelServiceEntity;
 import jakarta.validation.ConstraintValidator;

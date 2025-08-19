@@ -2,8 +2,8 @@ package com.finalproject.travelbooking.util.validation.aspect;
 
 import com.finalproject.travelbooking.util.component.CurrentUserContext;
 import com.finalproject.travelbooking.user.data.repository.UserRepository;
-import com.finalproject.travelbooking.util.validation.annotation.RequiresAuth;
-import com.finalproject.travelbooking.util.validation.annotation.Uid;
+import com.finalproject.travelbooking.util.validation.annotation.user.RequiresAuth;
+import com.finalproject.travelbooking.util.validation.annotation.user.Uid;
 import com.finalproject.travelbooking.util.exception.TravelBookingException;
 import com.finalproject.travelbooking.util.validation.constants.ErrorMessages;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +27,7 @@ public class AuthValidationAspect {
     private final UserRepository userRepository;
     private final CurrentUserContext currentUserContext;
 
-    @Around("@annotation(com.finalproject.travelbooking.util.validation.annotation.RequiresAuth)")
+    @Around("@annotation(com.finalproject.travelbooking.util.validation.annotation.user.RequiresAuth)")
     public Object validateUser(ProceedingJoinPoint joinPoint) throws Throwable {
         MethodSignature signature = (MethodSignature) joinPoint.getSignature();
         Method method = signature.getMethod();

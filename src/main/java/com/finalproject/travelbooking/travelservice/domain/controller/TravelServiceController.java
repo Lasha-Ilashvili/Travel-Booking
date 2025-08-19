@@ -9,7 +9,7 @@ import com.finalproject.travelbooking.travelservice.domain.dto.response.list.Fli
 import com.finalproject.travelbooking.travelservice.domain.dto.response.list.HotelResponseDto;
 import com.finalproject.travelbooking.travelservice.domain.dto.response.list.TourResponseDto;
 import com.finalproject.travelbooking.travelservice.domain.dto.response.list.base.TravelServiceResponseDto;
-import com.finalproject.travelbooking.util.validation.annotation.ValidTravelServiceType;
+import com.finalproject.travelbooking.util.validation.annotation.travelservice.ValidTravelServiceType;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;

@@ -11,8 +11,8 @@ import com.finalproject.travelbooking.user.domain.dto.request.UserUpdateRequestD
 import com.finalproject.travelbooking.user.domain.dto.response.UserProfileResponseDto;
 import com.finalproject.travelbooking.user.domain.dto.response.UserRegistrationResponseDto;
 import com.finalproject.travelbooking.user.domain.dto.response.UserUpdateResponseDto;
-import com.finalproject.travelbooking.util.validation.annotation.RequiresAuth;
-import com.finalproject.travelbooking.util.validation.annotation.Uid;
+import com.finalproject.travelbooking.util.validation.annotation.user.RequiresAuth;
+import com.finalproject.travelbooking.util.validation.annotation.user.Uid;
 import com.finalproject.travelbooking.util.exception.TravelBookingException;
 import com.finalproject.travelbooking.util.validation.constants.ErrorMessages;
 import lombok.RequiredArgsConstructor;
