@@ -1,5 +1,6 @@
 package com.finalproject.travelbooking.user.data.service;
 
+import com.finalproject.travelbooking.user.data.context.CurrentUserContext;
 import com.finalproject.travelbooking.user.data.entity.UserEntity;
 import com.finalproject.travelbooking.user.data.mapper.UserProfileMapper;
 import com.finalproject.travelbooking.user.data.mapper.UserRegistrationMapper;
@@ -12,7 +13,6 @@ import com.finalproject.travelbooking.user.domain.dto.response.UserRegistrationR
 import com.finalproject.travelbooking.user.domain.dto.response.UserUpdateResponseDto;
 import com.finalproject.travelbooking.util.validation.annotation.RequiresAuth;
 import com.finalproject.travelbooking.util.validation.annotation.Uid;
-import com.finalproject.travelbooking.util.validation.aspect.AuthValidationAspect;
 import com.finalproject.travelbooking.util.exception.TravelBookingException;
 import com.finalproject.travelbooking.util.validation.constants.ErrorMessages;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +27,8 @@ import java.util.function.Supplier;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final CurrentUserContext currentUserContext;
+
     private final UserRegistrationMapper userRegistrationMapper;
     private final UserUpdateMapper userUpdateMapper;
     private final UserProfileMapper userProfileMapper;
@@ -43,14 +45,13 @@ public class UserService {
 
     @RequiresAuth
     public UserProfileResponseDto getUserProfile(@Uid String ignoredUid) {
-        UserEntity userEntity = AuthValidationAspect.currentUser.get();
-        return userProfileMapper.toUserProfileDto(userEntity);
+        return userProfileMapper.toUserProfileDto(currentUserContext.getUser());
     }
 
     @RequiresAuth
     @Transactional
     public UserUpdateResponseDto updateUser(@Uid String ignoredUid, final UserUpdateRequestDto updateDto) {
-        UserEntity userEntity = AuthValidationAspect.currentUser.get();
+        UserEntity userEntity = currentUserContext.getUser();
 
         UserUpdateRequestDto normalizedDto = updateDto.normalizedWith(userEntity);
 
@@ -68,8 +69,7 @@ public class UserService {
     @RequiresAuth
     @Transactional
     public void deleteUser(@Uid String ignoredUid) {
-        UserEntity userEntity = AuthValidationAspect.currentUser.get();
-        userRepository.delete(userEntity);
+        userRepository.delete(currentUserContext.getUser());
     }
 
     private void checkDuplicateUser(final String uid, final String email, final String username, final String mobileNumber) {

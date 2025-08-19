@@ -1,6 +1,6 @@
 package com.finalproject.travelbooking.util.validation.aspect;
 
-import com.finalproject.travelbooking.user.data.entity.UserEntity;
+import com.finalproject.travelbooking.user.data.context.CurrentUserContext;
 import com.finalproject.travelbooking.user.data.repository.UserRepository;
 import com.finalproject.travelbooking.util.validation.annotation.RequiresAuth;
 import com.finalproject.travelbooking.util.validation.annotation.Uid;
@@ -25,25 +25,21 @@ import static com.finalproject.travelbooking.util.validation.constants.ErrorMess
 public class AuthValidationAspect {
 
     private final UserRepository userRepository;
-
-    public static final ThreadLocal<UserEntity> currentUser = new ThreadLocal<>();
+    private final CurrentUserContext currentUserContext;
 
     @Around("@annotation(com.finalproject.travelbooking.util.validation.annotation.RequiresAuth)")
     public Object validateUser(ProceedingJoinPoint joinPoint) throws Throwable {
-        try {
-            MethodSignature signature = (MethodSignature) joinPoint.getSignature();
-            Method method = signature.getMethod();
+        MethodSignature signature = (MethodSignature) joinPoint.getSignature();
+        Method method = signature.getMethod();
 
-            String uid = findUidParamValue(method, joinPoint.getArgs());
+        String uid = findUidParamValue(method, joinPoint.getArgs());
 
-            userRepository.findByUid(uid).ifPresentOrElse(currentUser::set, () -> {
-                throw TravelBookingException.unauthorized(ErrorMessages.ACCESS_DENIED);
-            });
+        userRepository.findByUid(uid).ifPresentOrElse(currentUserContext::setUser, () -> {
+                    throw TravelBookingException.unauthorized(ErrorMessages.ACCESS_DENIED);
+                }
+        );
 
-            return joinPoint.proceed();
-        } finally {
-            currentUser.remove();
-        }
+        return joinPoint.proceed();
     }
 
     private String findUidParamValue(Method method, Object[] args) {
