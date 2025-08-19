@@ -17,7 +17,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -25,8 +24,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-import static com.finalproject.travelbooking.util.validation.constants.ErrorMessages.INVALID_TRAVEL_SERVICE_TYPE;
-import static com.finalproject.travelbooking.util.validation.constants.ErrorMessages.RESOURCE_NOT_FOUND;
+import static com.finalproject.travelbooking.util.validation.constants.ErrorMessages.*;
 
 @RestController
 @RequestMapping("/service")
@@ -67,7 +65,7 @@ public class TravelServiceController {
     @ResponseStatus(HttpStatus.OK)
     public TravelServiceDetailsResponseDto getServiceDetails(
             @Parameter(example = "1")
-            @PathVariable @Valid @NotNull @Positive Long id
+            @PathVariable @Valid @Positive Long id
     ) {
         return travelService.getServiceDetails(id);
     }
