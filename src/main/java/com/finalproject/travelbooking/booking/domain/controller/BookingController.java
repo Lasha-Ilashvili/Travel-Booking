@@ -59,7 +59,7 @@ public class BookingController {
             summary = "Get user bookings",
             description = "Retrieves all bookings for a user with optional status filtering"
     )
-    @ApiResponse(responseCode = "200", description = "Bookings successfully retrieved")
+    @ApiResponse(responseCode = "200", description = "Bookings successfully retrieved", content = @Content(schema = @Schema(implementation = BookingResponseDto.class)))
     @ApiResponse(responseCode = "400", description = INVALID_BOOKING_STATUS, content = @Content)
     @ApiResponse(responseCode = "401", description = ACCESS_DENIED, content = @Content)
 
