@@ -32,6 +32,8 @@ public final class ErrorMessages {
     public static final String EMAIL_EXISTS = "Email already registered";
     public static final String USERNAME_EXISTS = "Username already exists";
     public static final String MOBILE_EXISTS = "Mobile number already registered";
+    public static final String BOOKING_NOT_PENDING = "Booking is already canceled/completed";
+    public static final String BOOKING_NOT_PENDING_ARG = "Booking is already %s";
 
     public static final String NO_UPDATE_DATA = "No update data provided";
     public static final String ACCESS_DENIED = "Access denied";

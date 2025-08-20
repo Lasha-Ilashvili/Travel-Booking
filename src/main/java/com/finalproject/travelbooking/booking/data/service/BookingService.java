@@ -11,7 +11,6 @@ import com.finalproject.travelbooking.travelservice.data.entity.base.TravelServi
 import com.finalproject.travelbooking.travelservice.data.repository.TravelServiceRepository;
 import com.finalproject.travelbooking.user.data.entity.UserEntity;
 import com.finalproject.travelbooking.util.component.CurrentUserContext;
-import com.finalproject.travelbooking.util.exception.TravelBookingException;
 import com.finalproject.travelbooking.util.validation.annotation.user.RequiresAuth;
 import com.finalproject.travelbooking.util.validation.annotation.user.Uid;
 import com.finalproject.travelbooking.util.validation.constants.ErrorMessages;
@@ -22,7 +21,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import static com.finalproject.travelbooking.booking.data.entity.BookingEntity.Status.*;
 import static com.finalproject.travelbooking.travelservice.data.entity.base.TravelServiceEntity.Status.*;
+import static com.finalproject.travelbooking.util.exception.TravelBookingException.*;
 import static com.finalproject.travelbooking.util.validation.constants.ErrorMessages.*;
 import static java.lang.String.format;
 
@@ -70,12 +71,27 @@ public class BookingService {
         return bookings.stream().map(bookingsMapper::toBookingResponseDto).toList();
     }
 
+    @RequiresAuth
+    @Transactional
+    public void cancelBooking(@Uid final String ignoredUid, final Long bookingId) {
+        final BookingEntity booking = bookingRepository.findByUserAndId(currentUserContext.getUser(), bookingId)
+                .orElseThrow(() -> notFound(format(BOOKING_NOT_FOUND, bookingId)));
+
+        if (booking.getStatus() != PENDING)
+            throw conflict(format(BOOKING_NOT_PENDING_ARG, booking.getStatus().name().toLowerCase()));
+
+        updateCancelledTravelService(booking.getTravelService(), booking.getSlotDetail());
+        booking.setStatus(CANCELLED);
+
+        bookingRepository.save(booking);
+    }
+
     private TravelServiceEntity validateAndGetTravelService(final Long serviceId) {
         TravelServiceEntity travelService = travelServiceRepository.findById(serviceId)
-                .orElseThrow(() -> TravelBookingException.notFound(format(SERVICE_NOT_FOUND, serviceId)));
+                .orElseThrow(() -> notFound(format(SERVICE_NOT_FOUND, serviceId)));
 
         if (travelService.getStatus() != AVAILABLE)
-            throw TravelBookingException.notFound(format(ErrorMessages.NO_AVAILABLE_TRAVEL_SERVICES, travelService.getTitle()));
+            throw notFound(format(ErrorMessages.NO_AVAILABLE_TRAVEL_SERVICES, travelService.getTitle()));
 
         return travelService;
     }
@@ -87,10 +103,10 @@ public class BookingService {
         }
 
         if (slotDetail == null || slotDetail.isBlank())
-            throw TravelBookingException.validationError(SLOT_DETAIL_REQUIRED);
+            throw validationError(SLOT_DETAIL_REQUIRED);
 
         if (!travelService.getSlotDetails().contains(slotDetail))
-            throw TravelBookingException.notFound(format(SLOT_DETAIL_NOT_FOUND, slotDetail, travelService.getTitle()));
+            throw notFound(format(SLOT_DETAIL_NOT_FOUND, slotDetail, travelService.getTitle()));
 
         bookingBuilder.slotDetail(slotDetail);
     }
@@ -100,5 +116,16 @@ public class BookingService {
         travelService.setRemainingSlots(travelService.getRemainingSlots() - 1);
 
         if (travelService.getRemainingSlots() == 0) travelService.setStatus(SOLD_OUT);
+    }
+
+    private void updateCancelledTravelService(final TravelServiceEntity travelService, final String slotDetail) {
+
+
+        if (slotDetail != null) {
+            travelService.getSlotDetails().add(slotDetail);
+        }
+
+        travelService.setRemainingSlots(travelService.getRemainingSlots() + 1);
+        travelService.setStatus(AVAILABLE);
     }
 }

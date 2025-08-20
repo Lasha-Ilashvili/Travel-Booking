@@ -83,6 +83,7 @@ public class BookingController {
     @ApiResponse(responseCode = "400", description = INVALID_REQUEST, content = @Content)
     @ApiResponse(responseCode = "401", description = ACCESS_DENIED, content = @Content)
     @ApiResponse(responseCode = "404", description = RESOURCE_NOT_FOUND, content = @Content)
+    @ApiResponse(responseCode = "409", description = BOOKING_NOT_PENDING, content = @Content)
 
     @PatchMapping("{user-id}/cancel/{booking-id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -93,6 +94,6 @@ public class BookingController {
             @Parameter(description = "Booking ID", example = "1", required = true)
             @PathVariable(name = "booking-id") @Positive final Long bookingId
     ) {
-        // Implementation will be added later
+        bookingService.cancelBooking(userId, bookingId);
     }
 }
