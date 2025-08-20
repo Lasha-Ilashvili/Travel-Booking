@@ -12,7 +12,7 @@ public interface UserRepository extends JpaRepository<UserEntity, Long> {
 
     Optional<UserEntity> findByUsername(String username);
 
-    Optional<UserEntity> findByUid(String uid);
+    Optional<UserEntity> findByUidAndActiveTrue(String uid);
 
     Optional<UserEntity> findByMobileNumber(String mobileNumber);
 }

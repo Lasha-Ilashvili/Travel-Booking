@@ -40,7 +40,11 @@ public class UserEntity {
     @Column(name = "mobile_number", unique = true, nullable = false)
     private String mobileNumber;
 
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean active = true;
+
+    @OneToMany(mappedBy = "user")
     @Builder.Default
     private List<BookingEntity> bookings = new ArrayList<>();
 }

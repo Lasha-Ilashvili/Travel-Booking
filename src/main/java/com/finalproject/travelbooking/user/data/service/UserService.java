@@ -69,14 +69,16 @@ public class UserService {
 
     @RequiresAuth
     @Transactional
-    public void deleteUser(@Uid final String ignoredUid) {
-        userRepository.delete(currentUserContext.getUser());
+    public void deactivateUser(@Uid final String ignoredUid) {
+        final UserEntity user = currentUserContext.getUser();
+        user.setActive(false);
+        userRepository.save(user);
     }
 
     private void checkDuplicateUser(final String uid, final String email, final String username, final String mobileNumber) {
         Map<String, Supplier<Optional<UserEntity>>> map = new LinkedHashMap<>();
 
-        map.put(ErrorMessages.UID_EXISTS, () -> userRepository.findByUid(uid));
+        map.put(ErrorMessages.UID_EXISTS, () -> userRepository.findByUidAndActiveTrue(uid));
         map.put(ErrorMessages.EMAIL_EXISTS, () -> userRepository.findByEmail(email));
         map.put(ErrorMessages.USERNAME_EXISTS, () -> userRepository.findByUsername(username));
         map.put(ErrorMessages.MOBILE_EXISTS, () -> userRepository.findByMobileNumber(mobileNumber));

@@ -91,18 +91,18 @@ public class UserController {
     }
 
     @Operation(
-            summary = "Delete user account",
-            description = "Permanently deletes a user account by their unique identifier"
+            summary = "Deactivate user account",
+            description = "Deactivates a user account by their unique identifier"
     )
-    @ApiResponse(responseCode = "204", description = "User successfully deleted", content = @Content)
+    @ApiResponse(responseCode = "204", description = "User successfully deactivated", content = @Content)
     @ApiResponse(responseCode = "401", description = ACCESS_DENIED, content = @Content)
 
-    @DeleteMapping("{uid}")
+    @PatchMapping("{uid}/deactivate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteUser(
+    public void deactivateUser(
             @Parameter(description = "User unique identifier", required = true)
             @PathVariable @Pattern(regexp = UID_PATTERN, message = UID_INVALID) final String uid
     ) {
-        userService.deleteUser(uid);
+        userService.deactivateUser(uid);
     }
 }
