@@ -13,7 +13,6 @@ import com.finalproject.travelbooking.user.domain.dto.response.UserRegistrationR
 import com.finalproject.travelbooking.user.domain.dto.response.UserUpdateResponseDto;
 import com.finalproject.travelbooking.util.validation.annotation.user.RequiresAuth;
 import com.finalproject.travelbooking.util.validation.annotation.user.Uid;
-import com.finalproject.travelbooking.util.exception.TravelBookingException;
 import com.finalproject.travelbooking.util.validation.constants.ErrorMessages;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -21,6 +20,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.function.Supplier;
+
+import static com.finalproject.travelbooking.util.exception.TravelBookingException.*;
 
 @Service
 @RequiredArgsConstructor
@@ -56,7 +57,7 @@ public class UserService {
         UserUpdateRequestDto normalizedDto = updateDto.normalizedWith(userEntity);
 
         if (!UserUpdateRequestDto.hasUpdates(normalizedDto))
-            throw TravelBookingException.businessError(ErrorMessages.NO_UPDATE_DATA);
+            throw businessError(ErrorMessages.NO_UPDATE_DATA);
 
         checkDuplicateUser(null, normalizedDto.email(), normalizedDto.username(), normalizedDto.mobileNumber());
 
@@ -81,7 +82,7 @@ public class UserService {
         map.put(ErrorMessages.MOBILE_EXISTS, () -> userRepository.findByMobileNumber(mobileNumber));
 
         map.forEach((message, user) -> {
-            if (user.get().isPresent()) throw TravelBookingException.conflict(message);
+            if (user.get().isPresent()) throw conflict(message);
         });
     }
 }

@@ -32,8 +32,4 @@ public class TravelBookingException extends RuntimeException {
     public static TravelBookingException unauthorized(final String message) {
         return new TravelBookingException(HttpStatus.UNAUTHORIZED, message);
     }
-
-    public static TravelBookingException forbidden(final String message) {
-        return new TravelBookingException(HttpStatus.FORBIDDEN, message);
-    }
 }
