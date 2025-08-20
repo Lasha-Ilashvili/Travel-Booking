@@ -11,7 +11,7 @@ import com.finalproject.travelbooking.travelservice.domain.dto.response.list.bas
 import org.mapstruct.*;
 
 @Mapper(componentModel = "spring", subclassExhaustiveStrategy = SubclassExhaustiveStrategy.RUNTIME_EXCEPTION)
-public interface TravelServiceMapper {
+public interface TravelServicesMapper {
 
     @SubclassMapping(source = FlightEntity.class, target = FlightResponseDto.class)
     @SubclassMapping(source = HotelEntity.class, target = HotelResponseDto.class)

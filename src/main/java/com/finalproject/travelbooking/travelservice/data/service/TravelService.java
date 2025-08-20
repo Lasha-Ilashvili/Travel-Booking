@@ -3,7 +3,7 @@ package com.finalproject.travelbooking.travelservice.data.service;
 import com.finalproject.travelbooking.travelservice.data.entity.base.TravelServiceEntity;
 import com.finalproject.travelbooking.travelservice.data.entity.base.TravelServiceEntity.Type;
 import com.finalproject.travelbooking.travelservice.data.mapper.TravelServiceDetailsMapper;
-import com.finalproject.travelbooking.travelservice.data.mapper.TravelServiceMapper;
+import com.finalproject.travelbooking.travelservice.data.mapper.TravelServicesMapper;
 import com.finalproject.travelbooking.travelservice.data.repository.TravelServiceRepository;
 import com.finalproject.travelbooking.travelservice.domain.dto.response.details.base.TravelServiceDetailsResponseDto;
 import com.finalproject.travelbooking.travelservice.domain.dto.response.list.base.TravelServiceResponseDto;
@@ -24,7 +24,7 @@ public class TravelService {
 
     private final TravelServiceRepository travelServiceRepository;
 
-    private final TravelServiceMapper travelServiceMapper;
+    private final TravelServicesMapper travelServicesMapper;
     private final TravelServiceDetailsMapper travelServiceDetailsMapper;
 
     public List<TravelServiceResponseDto> getServices(@Nullable final String type) {
@@ -32,7 +32,7 @@ public class TravelService {
                 travelServiceRepository.findByStatus(AVAILABLE) :
                 travelServiceRepository.findByTypeAndStatus(Type.valueOf(type.toUpperCase()), AVAILABLE);
 
-        return services.stream().map(travelServiceMapper::toDto).toList();
+        return services.stream().map(travelServicesMapper::toDto).toList();
     }
 
     public TravelServiceDetailsResponseDto getServiceDetails(final Long id) {

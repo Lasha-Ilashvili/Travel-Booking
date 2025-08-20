@@ -3,10 +3,13 @@ package com.finalproject.travelbooking.booking.data.service;
 import com.finalproject.travelbooking.booking.data.entity.BookingEntity;
 import com.finalproject.travelbooking.booking.data.entity.BookingEntity.BookingEntityBuilder;
 import com.finalproject.travelbooking.booking.data.mapper.BookingCreationMapper;
+import com.finalproject.travelbooking.booking.data.mapper.BookingsMapper;
 import com.finalproject.travelbooking.booking.data.repository.BookingRepository;
 import com.finalproject.travelbooking.booking.domain.dto.response.BookingCreationResponseDto;
+import com.finalproject.travelbooking.booking.domain.dto.response.BookingResponseDto;
 import com.finalproject.travelbooking.travelservice.data.entity.base.TravelServiceEntity;
 import com.finalproject.travelbooking.travelservice.data.repository.TravelServiceRepository;
+import com.finalproject.travelbooking.user.data.entity.UserEntity;
 import com.finalproject.travelbooking.util.component.CurrentUserContext;
 import com.finalproject.travelbooking.util.exception.TravelBookingException;
 import com.finalproject.travelbooking.util.validation.annotation.user.RequiresAuth;
@@ -17,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static com.finalproject.travelbooking.travelservice.data.entity.base.TravelServiceEntity.Status.*;
 import static com.finalproject.travelbooking.util.validation.constants.ErrorMessages.*;
@@ -27,11 +31,12 @@ import static java.lang.String.format;
 public class BookingService {
 
     private final BookingRepository bookingRepository;
-    private final CurrentUserContext currentUserContext;
-
     private final TravelServiceRepository travelServiceRepository;
 
+    private final CurrentUserContext currentUserContext;
+
     private final BookingCreationMapper bookingCreationMapper;
+    private final BookingsMapper bookingsMapper;
 
     @RequiresAuth
     @Transactional
@@ -52,6 +57,17 @@ public class BookingService {
         );
 
         return bookingCreationMapper.toBookingCreationDto(savedBooking);
+    }
+
+    @RequiresAuth
+    public List<BookingResponseDto> getUserBookings(@Uid final String ignoredUserId, final String status) {
+        final UserEntity user = currentUserContext.getUser();
+
+        List<BookingEntity> bookings = (status == null || status.isBlank()) ?
+                bookingRepository.findAllByUser(user) :
+                bookingRepository.findByUserAndStatus(user, BookingEntity.Status.valueOf(status.toUpperCase()));
+
+        return bookings.stream().map(bookingsMapper::toBookingResponseDto).toList();
     }
 
     private TravelServiceEntity validateAndGetTravelService(final Long serviceId) {

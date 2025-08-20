@@ -2,6 +2,7 @@ package com.finalproject.travelbooking.booking.domain.controller;
 
 import com.finalproject.travelbooking.booking.data.service.BookingService;
 import com.finalproject.travelbooking.booking.domain.dto.response.BookingCreationResponseDto;
+import com.finalproject.travelbooking.booking.domain.dto.response.BookingResponseDto;
 import com.finalproject.travelbooking.util.validation.annotation.booking.ValidBookingStatus;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -14,6 +15,8 @@ import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 import static com.finalproject.travelbooking.util.validation.constants.ErrorMessages.*;
 import static com.finalproject.travelbooking.util.validation.constants.ValidationPatterns.UID_PATTERN;
@@ -62,14 +65,14 @@ public class BookingController {
 
     @GetMapping("{user-id}")
     @ResponseStatus(HttpStatus.OK)
-    public void getUserBookings(
+    public List<BookingResponseDto> getUserBookings(
             @Parameter(description = "User ID", required = true)
             @PathVariable(name = "user-id") @Pattern(regexp = UID_PATTERN, message = UID_INVALID) final String userId,
 
             @Parameter(description = "Filter bookings by status (active, cancelled, completed)", schema = @Schema(allowableValues = {"active", "cancelled", "completed"}))
             @RequestParam(required = false) @ValidBookingStatus final String status
     ) {
-        // Implementation will be added later
+        return bookingService.getUserBookings(userId, status);
     }
 
     @Operation(
