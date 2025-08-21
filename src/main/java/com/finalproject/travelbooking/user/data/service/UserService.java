@@ -36,9 +36,17 @@ public class UserService {
 
     @Transactional
     public UserRegistrationResponseDto register(final UserRegistrationRequestDto requestDto) {
-        checkDuplicateUser(requestDto.uid(), requestDto.email(), requestDto.username(), requestDto.mobileNumber());
+        final UserEntity userEntity;
 
-        UserEntity userEntity = userRegistrationMapper.toUserEntity(requestDto);
+        final Optional<UserEntity> previousUser = userRepository.findByUid(requestDto.uid());
+        if (previousUser.isPresent() && !previousUser.get().isActive()) {
+            userUpdateMapper.updateUserFromDto(previousUser.get(), requestDto);
+            userEntity = previousUser.get();
+        } else {
+            checkDuplicateUser(requestDto.uid(), requestDto.email(), requestDto.username(), requestDto.mobileNumber());
+            userEntity = userRegistrationMapper.toUserEntity(requestDto);
+        }
+
         UserEntity savedUser = userRepository.save(userEntity);
 
         return userRegistrationMapper.toUserResponseDto(savedUser);
