@@ -53,7 +53,7 @@ public class GlobalExceptionHandler {
             IllegalArgumentException.class
     })
     public ResponseEntity<Entry<String, String>> handleBadRequest(final Exception ex) {
-        String message = switch (ex) {
+        final String message = switch (ex) {
             case MethodArgumentNotValidException validationEx -> extractValidationErrors(validationEx);
 
             case ConstraintViolationException constraintEx -> extractConstraintViolations(constraintEx);
@@ -87,7 +87,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({NoHandlerFoundException.class, NoResourceFoundException.class, EmptyResultDataAccessException.class})
     public ResponseEntity<Entry<String, String>> handleNotFound(final Exception ex) {
-        String message = switch (ex) {
+        final String message = switch (ex) {
             case NoHandlerFoundException noHandler ->
                     format(ENDPOINT_NOT_FOUND, noHandler.getHttpMethod(), noHandler.getRequestURL());
 
@@ -101,7 +101,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<Entry<String, String>> handleMethodNotSupported(final HttpRequestMethodNotSupportedException ex) {
-        String message = format(METHOD_NOT_SUPPORTED, ex.getMethod());
+        final String message = format(METHOD_NOT_SUPPORTED, ex.getMethod());
         return createErrorResponse(HttpStatus.METHOD_NOT_ALLOWED, message);
     }
 
@@ -117,7 +117,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({TimeoutException.class, ConnectException.class, SocketTimeoutException.class})
     public ResponseEntity<Entry<String, String>> handleServiceUnavailable(final Exception ex) {
-        String message = switch (ex) {
+        final String message = switch (ex) {
             case TimeoutException ignored -> REQUEST_TIMEOUT;
             case SocketTimeoutException ignored -> CONNECTION_TIMEOUT;
             default -> SERVICE_UNAVAILABLE;
@@ -128,7 +128,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({DataAccessException.class, SQLException.class, NullPointerException.class, RuntimeException.class})
     public ResponseEntity<Entry<String, String>> handleInternalServerError(final Exception ex) {
-        String message = switch (ex) {
+        final String message = switch (ex) {
             case DataAccessException ignored -> DATABASE_OPERATION_FAILED;
             case SQLException ignored -> DATABASE_OPERATION_FAILED;
             case NullPointerException ignored -> INTERNAL_ERROR;

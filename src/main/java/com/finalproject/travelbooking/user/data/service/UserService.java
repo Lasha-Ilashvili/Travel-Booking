@@ -47,7 +47,7 @@ public class UserService {
             userEntity = userRegistrationMapper.toUserEntity(requestDto);
         }
 
-        UserEntity savedUser = userRepository.save(userEntity);
+        final UserEntity savedUser = userRepository.save(userEntity);
 
         return userRegistrationMapper.toUserResponseDto(savedUser);
     }
@@ -60,9 +60,9 @@ public class UserService {
     @RequiresAuth
     @Transactional
     public UserUpdateResponseDto updateUser(@Uid final String ignoredUid, final UserUpdateRequestDto updateDto) {
-        UserEntity userEntity = currentUserContext.getUser();
+        final UserEntity userEntity = currentUserContext.getUser();
 
-        UserUpdateRequestDto normalizedDto = updateDto.normalizedWith(userEntity);
+        final UserUpdateRequestDto normalizedDto = updateDto.normalizedWith(userEntity);
 
         if (!UserUpdateRequestDto.hasUpdates(normalizedDto))
             throw businessError(ErrorMessages.NO_UPDATE_DATA);
@@ -70,7 +70,7 @@ public class UserService {
         checkDuplicateUser(null, normalizedDto.email(), normalizedDto.username(), normalizedDto.mobileNumber());
 
         userUpdateMapper.updateUserFromDto(userEntity, normalizedDto);
-        UserEntity updatedUser = userRepository.save(userEntity);
+        final UserEntity updatedUser = userRepository.save(userEntity);
 
         return userUpdateMapper.toUserUpdateResponseDto(updatedUser);
     }
@@ -84,7 +84,7 @@ public class UserService {
     }
 
     private void checkDuplicateUser(final String uid, final String email, final String username, final String mobileNumber) {
-        Map<String, Supplier<Optional<UserEntity>>> map = new LinkedHashMap<>();
+        final Map<String, Supplier<Optional<UserEntity>>> map = new LinkedHashMap<>();
 
         map.put(ErrorMessages.UID_EXISTS, () -> userRepository.findByUidAndActiveTrue(uid));
         map.put(ErrorMessages.EMAIL_EXISTS, () -> userRepository.findByEmail(email));

@@ -58,10 +58,7 @@ public class LoggingAspect {
                 log.error("Handler {} - Server error: {}", handlerName, travelEx.getMessage(), travelEx);
             }
         } else {
-            log.error("Handler {} handling exception {}: {}",
-                    handlerName,
-                    ex.getClass().getSimpleName(),
-                    ex.getMessage());
+            log.error("Handler {} handling exception {}: {}", handlerName, ex.getClass().getSimpleName(), ex.getMessage());
         }
 
         return joinPoint.proceed();

@@ -28,7 +28,7 @@ public class TravelService {
     private final TravelServiceDetailsMapper travelServiceDetailsMapper;
 
     public List<TravelServiceResponseDto> getServices(@Nullable final String type) {
-        List<TravelServiceEntity> services = (type == null || type.isBlank()) ?
+        final List<TravelServiceEntity> services = (type == null || type.isBlank()) ?
                 travelServiceRepository.findByStatus(AVAILABLE) :
                 travelServiceRepository.findByTypeAndStatus(Type.valueOf(type.toUpperCase()), AVAILABLE);
 

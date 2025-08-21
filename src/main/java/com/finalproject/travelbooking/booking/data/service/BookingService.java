@@ -43,7 +43,7 @@ public class BookingService {
     @RequiresAuth
     @Transactional
     public BookingCreationResponseDto createBooking(@Uid final String ignoredUserId, final Long serviceId, final String slotDetail) {
-        TravelServiceEntity travelService = validateAndGetTravelService(serviceId);
+        final TravelServiceEntity travelService = validateAndGetTravelService(serviceId);
 
         final BookingEntityBuilder bookingBuilder = BookingEntity.builder();
 
@@ -65,7 +65,7 @@ public class BookingService {
     public List<BookingResponseDto> getUserBookings(@Uid final String ignoredUserId, final String status) {
         final UserEntity user = currentUserContext.getUser();
 
-        List<BookingEntity> bookings = (status == null || status.isBlank()) ?
+        final List<BookingEntity> bookings = (status == null || status.isBlank()) ?
                 bookingRepository.findAllByUser(user) :
                 bookingRepository.findByUserAndStatus(user, BookingEntity.Status.valueOf(status.toUpperCase()));
 
@@ -93,7 +93,7 @@ public class BookingService {
     }
 
     private TravelServiceEntity validateAndGetTravelService(final Long serviceId) {
-        TravelServiceEntity travelService = travelServiceRepository.findById(serviceId)
+        final TravelServiceEntity travelService = travelServiceRepository.findById(serviceId)
                 .orElseThrow(() -> notFound(format(SERVICE_NOT_FOUND, serviceId)));
 
         if (travelService.getStatus() != AVAILABLE)
