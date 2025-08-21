@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 import static com.finalproject.travelbooking.util.validation.constants.ErrorMessages.*;
+import static com.finalproject.travelbooking.util.validation.constants.ValidationPatterns.CANCELLATION_DATE;
 import static com.finalproject.travelbooking.util.validation.constants.ValidationPatterns.UID_PATTERN;
 
 @RestController
@@ -77,13 +78,14 @@ public class BookingController {
 
     @Operation(
             summary = "Cancel booking",
-            description = "Cancels an existing booking for a specific user and service"
+            description = "Cancels an existing booking for a specific user and service, max " + CANCELLATION_DATE + " days before service start date"
     )
     @ApiResponse(responseCode = "204", description = "Booking successfully cancelled")
     @ApiResponse(responseCode = "400", description = INVALID_REQUEST, content = @Content)
     @ApiResponse(responseCode = "401", description = ACCESS_DENIED, content = @Content)
     @ApiResponse(responseCode = "404", description = RESOURCE_NOT_FOUND, content = @Content)
     @ApiResponse(responseCode = "409", description = BOOKING_NOT_PENDING, content = @Content)
+    @ApiResponse(responseCode = "422", description = AFTER_CANCELLATION_DATE, content = @Content)
 
     @PatchMapping("{user-id}/cancel/{booking-id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

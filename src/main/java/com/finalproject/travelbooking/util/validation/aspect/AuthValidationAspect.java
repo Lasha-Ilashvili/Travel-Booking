@@ -34,7 +34,7 @@ public class AuthValidationAspect {
 
         String uid = findUidParamValue(method, joinPoint.getArgs());
 
-        userRepository.findByUid(uid).ifPresentOrElse(currentUserContext::setUser, () -> {
+        userRepository.findByUidAndActiveTrue(uid).ifPresentOrElse(currentUserContext::setUser, () -> {
                     throw TravelBookingException.unauthorized(ErrorMessages.ACCESS_DENIED);
                 }
         );

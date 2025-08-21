@@ -11,3 +11,7 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
+
+travelbooking:
+  job:
+    expiry-cron: "0 1,31 * * * *"

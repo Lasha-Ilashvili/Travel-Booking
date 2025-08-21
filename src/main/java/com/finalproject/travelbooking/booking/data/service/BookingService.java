@@ -25,6 +25,7 @@ import static com.finalproject.travelbooking.booking.data.entity.BookingEntity.S
 import static com.finalproject.travelbooking.travelservice.data.entity.base.TravelServiceEntity.Status.*;
 import static com.finalproject.travelbooking.util.exception.TravelBookingException.*;
 import static com.finalproject.travelbooking.util.validation.constants.ErrorMessages.*;
+import static com.finalproject.travelbooking.util.validation.constants.ValidationPatterns.CANCELLATION_DATE;
 import static java.lang.String.format;
 
 @Service
@@ -80,7 +81,12 @@ public class BookingService {
         if (booking.getStatus() != PENDING)
             throw conflict(format(BOOKING_NOT_PENDING_ARG, booking.getStatus().name().toLowerCase()));
 
-        updateCancelledTravelService(booking.getTravelService(), booking.getSlotDetail());
+        final TravelServiceEntity travelService = booking.getTravelService();
+
+        if (isAfterCancellationDate(travelService))
+            throw businessError(format(ErrorMessages.AFTER_CANCELLATION_DATE_ARG, travelService.getTitle()));
+
+        updateCancelledTravelService(travelService, booking.getSlotDetail());
         booking.setStatus(CANCELLED);
 
         bookingRepository.save(booking);
@@ -118,9 +124,11 @@ public class BookingService {
         if (travelService.getRemainingSlots() == 0) travelService.setStatus(SOLD_OUT);
     }
 
+    private boolean isAfterCancellationDate(final TravelServiceEntity travelService) {
+        return LocalDateTime.now().plusDays(CANCELLATION_DATE).isAfter(travelService.getStartTime());
+    }
+
     private void updateCancelledTravelService(final TravelServiceEntity travelService, final String slotDetail) {
-
-
         if (slotDetail != null) {
             travelService.getSlotDetails().add(slotDetail);
         }

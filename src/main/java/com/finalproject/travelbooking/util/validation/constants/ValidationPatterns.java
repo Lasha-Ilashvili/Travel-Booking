@@ -14,6 +14,8 @@ public final class ValidationPatterns {
     public static final int USERNAME_SIZE_MIN = 4;
     public static final int USERNAME_SIZE_MAX = 20;
 
+    public static final int CANCELLATION_DATE = 2;
+
     public static final int MOBILE_SIZE_MIN = 10;
     public static final int MOBILE_SIZE_MAX = 20;
 
